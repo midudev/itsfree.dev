@@ -28,6 +28,7 @@ export const accessRequirements: Partial<Record<string, AccessRequirement>> = {
   "Webhook.site": "no-signup",
   "Shields.io": "no-signup",
   "Smee.io": "no-signup",
+  "PdfWord": "no-signup",
 }
 
 /**
@@ -160,6 +161,7 @@ export const freeTiers: Record<string, LocalizedFreeTier> = {
   "Discord": { en: "Core text, voice, video, communities and bots are free; upload quality and customization have limits.", es: "Texto, voz, vídeo, comunidades y bots son gratis; las subidas, calidad y personalización tienen límites." },
   "Slack": { en: "Free: 90 days of message history, 10 app integrations and one-to-one huddles for small teams.", es: "Gratis: 90 días de historial, 10 integraciones y huddles uno a uno para equipos pequeños." },
   "Plane": { en: "Free cloud plan for up to 12 users with core project management (projects, work items, cycles, modules and views); the AGPL-licensed Community Edition is free and open source to self-host with no user limit.", es: "Plan cloud gratis para hasta 12 usuarios con gestión de proyectos base (proyectos, work items, cycles, módulos y vistas); la Community Edition con licencia AGPL es gratis y open source para self-host sin límite de usuarios." },
+  "PdfWord": { en: "All 61 tools are free forever, with no signup, no watermarks and no daily limits. 39 tools run fully in your browser; the 22 optional AI tools send only text you choose to Google AI (Gemini).", es: "Las 61 herramientas son gratuitas para siempre, sin registro, sin marcas de agua y sin limites diarios. 39 funcionan por completo en tu navegador; las 22 herramientas de IA opcionales solo envian a Google AI (Gemini) el texto que tu elijas." } },
 
   "Sanity": { en: "Free: 20 user seats, 2 datasets, 10k documents, 100k API requests and 100 GB CDN bandwidth/month.", es: "Gratis: 20 usuarios, 2 datasets, 10.000 documentos, 100.000 peticiones y 100 GB de CDN/mes." },
   "Contentful": { en: "Free: 10 users, 2 roles, 2 locales, 1M API calls and 50 GB CDN bandwidth/month.", es: "Gratis: 10 usuarios, 2 roles, 2 idiomas, 1 M de llamadas API y 50 GB de CDN/mes." },
