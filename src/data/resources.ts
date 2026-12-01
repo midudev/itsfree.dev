@@ -22,7 +22,7 @@ export interface Resource {
   featured?: boolean
 }
 
-export const sourceReviewedAt = "2026-10-17"
+export const sourceReviewedAt = "2026-12-01"
 
 export const categories: Category[] = [
   { id: "hosting", icon: "cloud-computing", name: { en: "Hosting & deploy", es: "Hosting y deploy" } },
@@ -156,6 +156,7 @@ const pricingUrls: Record<string, string> = {
   "Discord": "https://discord.com/nitro",
   "Slack": "https://slack.com/pricing",
   "Plane": "https://plane.so/pricing",
+  "PdfWord": "https://pdfwordtools.pages.dev",
   "Sanity": "https://www.sanity.io/pricing",
   "Contentful": "https://www.contentful.com/pricing/",
   "Storyblok": "https://www.storyblok.com/pricing",
@@ -340,6 +341,7 @@ const resourceCatalog: Omit<Resource, "slug" | "pricingUrl" | "freeTier" | "acce
   { name: "Discord", url: "https://discord.com", category: "collaboration", tags: ["community", "chat", "voice"], description: { en: "Persistent text, voice and video spaces for developer communities.", es: "Espacios persistentes de texto, voz y vídeo para comunidades." } },
   { name: "Slack", url: "https://slack.com", category: "collaboration", tags: ["chat", "integrations", "teams"], description: { en: "Team messaging with channels, huddles and a large integration ecosystem.", es: "Mensajería de equipo con canales, huddles y muchas integraciones." } },
   { name: "Plane", url: "https://plane.so", faviconFile: "plane.so.webp", category: "collaboration", tags: ["self-hosted", "issues", "open source"], description: { en: "Open-source project management to track issues, run sprint cycles and manage product roadmaps.", es: "Gestión de proyectos open source para trackear issues, correr sprints por cycles y gestionar roadmaps." } },
+  { name: "PdfWord", url: "https://pdfwordtools.pages.dev", category: "collaboration", tags: ["pdf", "merge", "compress", "convert", "sign"], description: { en: "61 free PDF tools that run 100% in your browser - merge, split, compress, convert, sign and edit PDFs with no signup and no watermarks.", es: "61 herramientas PDF gratuitas que funcionan 100 % en tu navegador: une, divide, comprime, convierte, firma y edita PDFs sin registro y sin marcas de agua." } },
 
   // CMS
   { name: "Sanity", url: "https://www.sanity.io", category: "cms", tags: ["headless", "content lake", "studio"], description: { en: "A customizable content workspace backed by a real-time content platform.", es: "Workspace de contenido personalizable sobre una plataforma realtime." } },
