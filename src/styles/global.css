@@ -34,18 +34,37 @@
   font-display: swap;
 }
 
+/* Local fallbacks scaled to the web fonts' metrics, so text does not reflow when they load */
+@font-face {
+  font-family: "Geist Mono Fallback";
+  src: local("Menlo"), local("DejaVu Sans Mono"), local("Courier New"), local("Consolas");
+  size-adjust: 99.65%;
+  ascent-override: 101.35%;
+  descent-override: 29.1%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Geist Pixel Fallback";
+  src: local("Menlo"), local("DejaVu Sans Mono"), local("Courier New"), local("Consolas");
+  size-adjust: 81.16%;
+  ascent-override: 124.45%;
+  descent-override: 35.73%;
+  line-gap-override: 0%;
+}
+
 :root {
   color-scheme: dark;
-  --font-body: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-display: "Geist Pixel Square", "Geist Mono", monospace;
-  --font-grid: "Geist Pixel Grid", "Geist Mono", monospace;
+  --font-body: "Geist Mono", "Geist Mono Fallback", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: "Geist Pixel Square", "Geist Pixel Fallback", "Geist Mono", monospace;
+  --font-grid: "Geist Pixel Grid", "Geist Pixel Fallback", "Geist Mono", monospace;
   --bg: #08090b;
   --bg-raised: #0d0f12;
   --bg-card: #101215;
   --bg-soft: #14171b;
   --text: #f2f4ef;
   --text-soft: #a0a59d;
-  --text-faint: #6d726b;
+  --text-faint: #7f837d;
   --line: #262a2d;
   --line-strong: #393e41;
   --accent: #caff3d;
@@ -67,7 +86,7 @@
   --bg-soft: #e7e9e2;
   --text: #11130f;
   --text-soft: #545950;
-  --text-faint: #81877d;
+  --text-faint: #636860;
   --line: #d2d5cd;
   --line-strong: #afb4a9;
   --accent: #577a00;
@@ -837,7 +856,22 @@ a {
 .free-tier > span.is-card-required {
   border-color: color-mix(in srgb, #ef5b5b 55%, var(--line));
   background: color-mix(in srgb, #ef5b5b 14%, transparent);
-  color: #e05252;
+  color: #e26060;
+}
+
+:root[data-theme="light"] .free-tier > span.is-trial,
+:root[data-theme="light"] .access-badge.is-trial {
+  color: #875f10;
+}
+
+:root[data-theme="light"] .free-tier > span.is-card-required,
+:root[data-theme="light"] .access-badge.is-card-required {
+  color: #b14141;
+}
+
+:root[data-theme="light"] .primary-visit,
+:root[data-theme="light"] .error-primary-link {
+  color: #ffffff;
 }
 
 .card-body .free-tier p {
@@ -875,10 +909,20 @@ a {
   white-space: nowrap;
 }
 
-.card-link {
+.card-link::after {
   position: absolute;
   z-index: 3;
   inset: 0;
+  content: "";
+}
+
+.card-link:focus-visible {
+  outline: none;
+}
+
+.card-link:focus-visible::after {
+  outline: 2px solid var(--card-accent);
+  outline-offset: -2px;
 }
 
 .empty-state {

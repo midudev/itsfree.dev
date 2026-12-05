@@ -64,41 +64,28 @@ const homeDescription = selectedCategory ? t({
 const pageTitle = selectedCategory
   ? t({ en: `Best free ${selectedCategory.name.en} tools for developers`, es: `Mejores herramientas gratis de ${selectedCategory.name.es} para developers` })
   : t({ en: "it's free* — Free tools for developers", es: "it's free* — Herramientas gratis para developers" })
-const faqEntries = locale === "es" ? [
+const faqEntries = [
   {
-    question: "¿Todas estas herramientas son completamente gratis?",
-    answer: "Todos los productos ofrecen una capa gratuita útil, aunque puede tener límites de uso, almacenamiento o equipo. No significa que sean productos gratuitos sin límites.",
+    question: { en: "Are all these tools completely free?", es: "¿Todas estas herramientas son completamente gratis?" },
+    answer: { en: "Every product listed offers a useful free tier, but it may include usage, storage or team limits. It is not the same as an unlimited free product.", es: "Todos los productos ofrecen una capa gratuita útil, aunque puede tener límites de uso, almacenamiento o equipo. No significa que sean productos gratuitos sin límites." },
   },
   {
-    question: "¿Necesito una tarjeta de crédito?",
-    answer: "La mayoría de los recursos no la requieren. Cada ficha indica claramente cuándo hace falta una tarjeta para acceder a toda la cuota gratuita.",
+    question: { en: "How do you choose what gets listed?", es: "¿Cómo elegís qué aparece en el listado?" },
+    answer: { en: "We prioritize reliable tools with a free plan that is genuinely useful for building, learning or launching a real project.", es: "Priorizamos herramientas fiables con un plan gratuito que sea realmente útil para construir, aprender o lanzar un proyecto real." },
   },
   {
-    question: "¿Cada cuánto se actualiza el directorio?",
-    answer: "Revisamos el catálogo regularmente, añadimos descubrimientos útiles y retiramos productos cuya oferta gratuita deja de ser relevante.",
+    question: { en: "Can I use these services in production?", es: "¿Puedo usar estos servicios en producción?" },
+    answer: { en: "Often yes, especially for small apps. Check current limits, support, data location and upgrade costs with the provider before making a production decision.", es: "A menudo sí, especialmente en aplicaciones pequeñas. Comprueba límites, soporte, ubicación de datos y costes de ampliación antes de decidir." },
   },
   {
-    question: "¿Por qué está disponible en dos idiomas?",
-    answer: "Las buenas herramientas para developers deberían ser fáciles de descubrir tanto en inglés como en español.",
-  },
-] : [
-  {
-    question: "Are all these tools completely free?",
-    answer: "Every product listed offers a useful free tier, but it may include usage, storage or team limits. It is not the same as an unlimited free product.",
+    question: { en: "How often is the directory reviewed?", es: "¿Cada cuánto se revisa el directorio?" },
+    answer: { en: "We review the catalog regularly, add useful discoveries and remove products whose free offer is no longer relevant.", es: "Revisamos el catálogo regularmente, añadimos descubrimientos útiles y retiramos productos cuya oferta gratuita deja de ser relevante." },
   },
   {
-    question: "Do I need a credit card?",
-    answer: "Most resources do not require one. Every listing clearly identifies when a card is needed to unlock the complete free allowance.",
+    question: { en: "Why is the site available in two languages?", es: "¿Por qué está disponible en dos idiomas?" },
+    answer: { en: "Great developer tools should be easy to discover in both English and Spanish. Each language has its own fast, indexable URL.", es: "Las buenas herramientas para developers deberían ser fáciles de descubrir en inglés y español. Cada idioma tiene su propia URL rápida e indexable." },
   },
-  {
-    question: "How often is the directory updated?",
-    answer: "The catalog is reviewed regularly, adding useful discoveries and removing products whose free offer is no longer relevant.",
-  },
-  {
-    question: "Why is the site available in two languages?",
-    answer: "Great developer tools should be easy to discover in both English and Spanish.",
-  },
-]
+].map((entry) => ({ question: entry.question[locale], answer: entry.answer[locale] }))
 const homeStructuredData = {
   "@context": "https://schema.org",
   "@graph": [
@@ -108,8 +95,11 @@ const homeStructuredData = {
       name: "it's free*",
       alternateName: "itsfree.dev",
       url: siteUrl,
-      description: homeDescription,
-      inLanguage: locale,
+      description: t({
+        en: "A curated directory of genuinely useful free developer tools, APIs, hosting, databases, AI models and more.",
+        es: "Un directorio seleccionado de herramientas gratuitas realmente útiles para developers: APIs, hosting, bases de datos, modelos de IA y más.",
+      }),
+      inLanguage: ["en", "es"],
       publisher: { "@type": "Organization", name: "midu.dev", url: "https://midu.dev" },
     },
     {
@@ -119,6 +109,7 @@ const homeStructuredData = {
       name: pageTitle,
       description: homeDescription,
       dateModified: sourceReviewedAt,
+      inLanguage: locale,
       isPartOf: { "@id": `${siteUrl}/#website` },
       mainEntity: {
         "@type": "ItemList",
@@ -131,14 +122,21 @@ const homeStructuredData = {
         })),
       },
     },
-    {
+    ...(selectedCategory ? [{
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: t({ en: "Directory", es: "Directorio" }), item: `${siteUrl}${localePrefix || "/"}` },
+        { "@type": "ListItem", position: 2, name: selectedCategory.name[locale], item: `${siteUrl}${pagePath}` },
+      ],
+    }] : [{
       "@type": "FAQPage",
+      "@id": `${siteUrl}${pagePath}#faq`,
       mainEntity: faqEntries.map((entry) => ({
         "@type": "Question",
         name: entry.question,
         acceptedAnswer: { "@type": "Answer", text: entry.answer },
       })),
-    },
+    }]),
   ],
 }
 ---
@@ -167,7 +165,7 @@ const homeStructuredData = {
           <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"></path></svg>
           <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 15.5A8.4 8.4 0 0 1 8.5 3.6 8.4 8.4 0 1 0 20.4 15.5Z"></path></svg>
         </button>
-        <a class="language-button" href={languageSwitchUrl} lang={locale === "es" ? "en" : "es"} rel="nofollow" aria-label={t({ en: "Cambiar a español", es: "Switch to English" })}>{locale === "es" ? "EN" : "ES"}</a>
+        <a class="language-button" href={languageSwitchUrl} lang={locale === "es" ? "en" : "es"} rel="nofollow" aria-label={t({ en: "ES, cambiar a español", es: "EN, switch to English" })}>{locale === "es" ? "EN" : "ES"}</a>
       </div>
     </header>
 
@@ -259,20 +257,22 @@ const homeStructuredData = {
                 const freeTierEs = cleanFreeTierPrefix(resource.freeTier.es, "es")
                 const initials = resource.name.split(/\s+/).map((word) => word[0]).join("").slice(0, 2).toUpperCase()
                 const faviconUrl = getResourceFaviconUrl(resource)
-                const searchable = [resource.name, resource.description[locale], resource.freeTier[locale], ...resource.tags, category.name[locale]].join(" ").toLowerCase()
+                const freeTierCopy = locale === "es" ? freeTierEs : freeTierEn
+                const freeTierPrefix = resource.freeTier[locale].slice(0, resource.freeTier[locale].length - freeTierCopy.length)
+                const searchExtras = [...resource.tags, category.name[locale]].join(" ").toLowerCase()
                 return (
-                  <article class={`resource-card${resource.featured ? " is-featured" : ""}`} data-resource data-category={resource.category} data-access={resource.accessRequirement} data-name={resource.name} data-search={searchable}>
+                  <article class={`resource-card${resource.featured ? " is-featured" : ""}`} data-resource data-category={resource.category} data-access={resource.accessRequirement} data-name={resource.name} data-search={searchExtras} data-tier-prefix={freeTierPrefix || undefined}>
                     {resource.featured && <span class="featured-corner" title="Editor's pick">✦</span>}
                     <div class="card-topline">
                       <span class="resource-logo" aria-hidden="true">
                         <span class="resource-initials">{initials}</span>
                         <img src={faviconUrl} alt="" width="28" height="28" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
                       </span>
-                      <h3>{resource.name}</h3>
+                      <h3><a class="card-link" href={`${localePrefix}/tools/${resource.slug}`}>{resource.name}</a></h3>
                       <a class="card-arrow card-external-link" href={resource.url} target="_blank" rel="noreferrer" aria-label={`Open ${resource.name} website`}>↗</a>
                     </div>
                     <div class="card-body">
-                      <p>{t({ en: resource.description.en, es: resource.description.es })}</p>
+                      <p data-search-description>{t({ en: resource.description.en, es: resource.description.es })}</p>
                       <div class="free-tier">
                         <span
                           class:list={{
@@ -280,13 +280,12 @@ const homeStructuredData = {
                             "is-card-required": resource.accessRequirement === "card-for-full-limits",
                           }}
                         >{t({ en: accessLabel.en, es: accessLabel.es })}</span>
-                        <p>{t({ en: freeTierEn, es: freeTierEs })}</p>
+                        <p data-search-tier>{t({ en: freeTierEn, es: freeTierEs })}</p>
                       </div>
                     </div>
                     <div class="card-footer">
                       <div class="tags">{resource.tags.slice(0, 2).map((tag) => <span>{tag}</span>)}</div>
                     </div>
-                    <a class="card-link" href={`${localePrefix}/tools/${resource.slug}`} aria-label={t({ en: `Read about ${resource.name}`, es: `Leer sobre ${resource.name}` })}></a>
                   </article>
                 )
               })}
@@ -319,26 +318,12 @@ const homeStructuredData = {
         </div>
 
         <div class="faq-list">
-          <details open>
-            <summary><span>{t({ en: "Are all these tools completely free?", es: "¿Todas estas herramientas son completamente gratis?" })}</span><span class="faq-toggle">＋</span></summary>
-            <p>{t({ en: "Every product listed offers a useful free tier, but it may include usage, storage or team limits. It is not the same as an unlimited free product.", es: "Todos los productos ofrecen una capa gratuita útil, aunque puede tener límites de uso, almacenamiento o equipo. No significa que sean productos gratuitos sin límites." })}</p>
-          </details>
-          <details>
-            <summary><span>{t({ en: "How do you choose what gets listed?", es: "¿Cómo elegís qué aparece en el listado?" })}</span><span class="faq-toggle">＋</span></summary>
-            <p>{t({ en: "We prioritize reliable tools with a free plan that is genuinely useful for building, learning or launching a real project.", es: "Priorizamos herramientas fiables con un plan gratuito que sea realmente útil para construir, aprender o lanzar un proyecto real." })}</p>
-          </details>
-          <details>
-            <summary><span>{t({ en: "Can I use these services in production?", es: "¿Puedo usar estos servicios en producción?" })}</span><span class="faq-toggle">＋</span></summary>
-            <p>{t({ en: "Often yes, especially for small apps. Check current limits, support, data location and upgrade costs with the provider before making a production decision.", es: "A menudo sí, especialmente en aplicaciones pequeñas. Comprueba límites, soporte, ubicación de datos y costes de ampliación antes de decidir." })}</p>
-          </details>
-          <details>
-            <summary><span>{t({ en: "How often is the directory reviewed?", es: "¿Cada cuánto se revisa el directorio?" })}</span><span class="faq-toggle">＋</span></summary>
-            <p>{t({ en: "We review the catalog regularly, add useful discoveries and remove products whose free offer is no longer relevant.", es: "Revisamos el catálogo regularmente, añadimos descubrimientos útiles y retiramos productos cuya oferta gratuita deja de ser relevante." })}</p>
-          </details>
-          <details>
-            <summary><span>{t({ en: "Why is the site available in two languages?", es: "¿Por qué está disponible en dos idiomas?" })}</span><span class="faq-toggle">＋</span></summary>
-            <p>{t({ en: "Great developer tools should be easy to discover in both English and Spanish. Each language has its own fast, indexable URL.", es: "Las buenas herramientas para developers deberían ser fáciles de descubrir en inglés y español. Cada idioma tiene su propia URL rápida e indexable." })}</p>
-          </details>
+          {faqEntries.map((entry, index) => (
+            <details open={index === 0}>
+              <summary><span>{entry.question}</span><span class="faq-toggle">＋</span></summary>
+              <p>{entry.answer}</p>
+            </details>
+          ))}
         </div>
       </section>
     </main>
@@ -376,7 +361,18 @@ const homeStructuredData = {
       if (!searchInput || !resultsCount || !emptyState || searchInput.dataset.enhanced === "true") return
       searchInput.dataset.enhanced = "true"
 
-      const resourceCards = [...document.querySelectorAll<HTMLElement>("#resource-grid [data-resource]")]
+      const resourceCards = [...document.querySelectorAll<HTMLElement>("#resource-grid [data-resource]")].map((card) => {
+        const name = card.dataset.name ?? ""
+        const description = card.querySelector("[data-search-description]")?.textContent ?? ""
+        const freeTier = `${card.dataset.tierPrefix ?? ""}${card.querySelector("[data-search-tier]")?.textContent ?? ""}`
+        return {
+          card,
+          access: card.dataset.access ?? "no-card",
+          name: normalizeSearch(name),
+          compactName: compactSearch(name),
+          searchable: normalizeSearch([name, description, freeTier, card.dataset.search ?? ""].join(" ")),
+        }
+      })
       const accessButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-access-filter]")]
       let activeAccessFilter = "all"
 
@@ -394,8 +390,7 @@ const homeStructuredData = {
         const compactQuery = compactSearch(searchInput.value)
         let visible = 0
 
-        resourceCards.forEach((card) => {
-          const access = card.dataset.access ?? "no-card"
+        resourceCards.forEach(({ card, access, name, compactName, searchable }) => {
           let matchesAccess = true
           if (activeAccessFilter === "no-card") {
             matchesAccess = access === "no-card" || access === "no-signup"
@@ -403,9 +398,7 @@ const homeStructuredData = {
             matchesAccess = access === "no-signup"
           }
 
-          const searchable = normalizeSearch(card.dataset.search ?? "")
-          const name = card.dataset.name ?? ""
-          const matchesName = normalizeSearch(name).includes(query) || compactSearch(name).includes(compactQuery)
+          const matchesName = name.includes(query) || compactName.includes(compactQuery)
           const matchesSearch = !query || matchesName || searchable.includes(query)
 
           const show = matchesAccess && matchesSearch
