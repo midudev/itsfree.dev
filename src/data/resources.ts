@@ -145,6 +145,9 @@ const pricingUrls: Record<string, string> = {
   "tldraw": "https://tldraw.dev/pricing",
   "Fontshare": "https://www.fontshare.com/licenses/itf-ffl",
   "Stitch": "https://stitch.withgoogle.com/",
+  
+"FrameSprite": "https://www.framesprite.com/tools/sprite-sheet",
+
   "GitGuardian": "https://www.gitguardian.com/pricing",
   "Socket": "https://socket.dev/pricing",
   "Mozilla Observatory": "https://observatory.mozilla.org/",
@@ -327,6 +330,9 @@ const resourceCatalog: Omit<Resource, "slug" | "pricingUrl" | "freeTier" | "acce
   { name: "tldraw", url: "https://www.tldraw.com", faviconFile: "https://www.tldraw.com/favicon.ico", category: "design", tags: ["whiteboard", "infinite canvas", "sdk"], description: { en: "A fast collaborative infinite canvas plus a React SDK for building custom canvas experiences.", es: "Un lienzo infinito colaborativo y rápido, más un SDK de React para crear experiencias de canvas." } },
   { name: "Fontshare", url: "https://www.fontshare.com", category: "design", tags: ["fonts", "typography", "assets"], description: { en: "A growing collection of professional fonts free for personal and commercial use.", es: "Colección de fuentes profesionales gratis para uso personal y comercial." } },
   { name: "Stitch", url: "https://stitch.withgoogle.com/", faviconFile: "stitch.withgoogle.com.webp", category: "design", tags: ["ai", "ui", "frontend"], description: { en: "Turn text prompts, images and wireframes into UI designs, frontend code and editable Figma work.", es: "Convierte prompts, imágenes y wireframes en diseños UI, código frontend y trabajo editable en Figma." } },
+  
+{ name: "FrameSprite", url: "https://www.framesprite.com/tools/sprite-sheet", faviconFile: "https://www.framesprite.com/favicon.ico", category: "design", tags: ["sprites", "pixel art", "game dev"], description: { en: "Free browser-based sprite sheet maker, slicer and nearest-neighbor pixel art resizer with local processing.", es: "Creador y divisor de hojas de sprites y escalador pixel art gratis en el navegador con procesamiento local." } },
+
 
   // Security
   { name: "GitGuardian", url: "https://www.gitguardian.com", category: "security", tags: ["secrets", "git", "scanning"], description: { en: "Detect exposed secrets in source code and guide their remediation.", es: "Detecta secretos expuestos en el código y guía su corrección." } },

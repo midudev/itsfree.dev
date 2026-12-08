@@ -28,7 +28,10 @@ export const accessRequirements: Partial<Record<string, AccessRequirement>> = {
   "Webhook.site": "no-signup",
   "Shields.io": "no-signup",
   "Smee.io": "no-signup",
+  "FrameSprite": "no-signup",  
+ 
 }
+
 
 /**
  * Short, card-sized summaries of the most useful permanent free allowance.
@@ -147,6 +150,8 @@ export const freeTiers: Record<string, LocalizedFreeTier> = {
   "tldraw": { en: "The multiplayer web whiteboard is free; the SDK is free in development and offers a 100-day production trial or hobby license.", es: "La pizarra web multijugador es gratis; el SDK es gratuito en desarrollo y ofrece 100 días de prueba en producción o licencia hobby." },
   "Fontshare": { en: "All fonts are free for personal and commercial use under Fontshare's license; no account is required.", es: "Todas las fuentes son gratis para uso personal y comercial bajo su licencia; no hace falta cuenta." },
   "Stitch": { en: "Free Google Labs access for generating UI from text or images, iterating in chat and exporting to Figma or frontend code; usage limits may apply.", es: "Acceso gratuito de Google Labs para generar UI desde texto o imágenes, iterar por chat y exportar a Figma o código frontend; pueden aplicarse límites de uso." },
+  
+"FrameSprite": { en: "Free browser-based sprite sheet maker, slicer and pixel art resizer with local processing, no account and no watermark.", es: "Creador, divisor de hojas de sprites y escalador pixel art gratis en el navegador con procesamiento local, sin cuenta y sin marca de agua." },
 
   "GitGuardian": { en: "Free: secret scanning for individual developers, up to 25 developers and 100 incidents/month.", es: "Gratis: escaneo de secretos para developers individuales, hasta 25 developers y 100 incidentes/mes." },
   "Socket": { en: "Free for open-source projects; personal GitHub protection and dependency analysis are available at no cost.", es: "Gratis para open source; la protección personal de GitHub y el análisis de dependencias no tienen coste." },
