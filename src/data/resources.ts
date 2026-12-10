@@ -179,6 +179,7 @@ const pricingUrls: Record<string, string> = {
   "Cronitor": "https://cronitor.io/pricing",
   "GlitchTip": "https://glitchtip.com/pricing",
   "LogBrew": "https://logbrew.co/en/pricing",
+  "12happy": "https://www.12hpy.com/pricing",
   "Smee.io": "https://smee.io",
   "Reqres": "https://reqres.in/#pricing",
   "Scalar": "https://scalar.com/pricing",
@@ -272,6 +273,7 @@ const resourceCatalog: Omit<Resource, "slug" | "pricingUrl" | "freeTier" | "acce
   { name: "Cronitor", url: "https://cronitor.io", faviconFile: "cronitor.io.png", category: "observability", tags: ["cron", "uptime", "heartbeat"], description: { en: "Continuous monitoring for cron jobs, background workers, and websites with instant alerts.", es: "Monitorización continua de tareas cron, workers en segundo plano y sitios web con alertas instantáneas." } },
   { name: "GlitchTip", url: "https://glitchtip.com", faviconFile: "glitchtip.com.png", category: "observability", tags: ["errors", "open source", "sentry-compatible"], description: { en: "Open-source, Sentry-compatible error tracking and application performance monitoring.", es: "Seguimiento de errores y monitorización de rendimiento open source compatible con el SDK de Sentry." } },
   { name: "LogBrew", url: "https://logbrew.co", category: "observability", tags: ["errors", "logs", "tracing"], description: { en: "Error tracking with logs and traces in one place, plus an MCP server so AI coding agents can read production issues.", es: "Seguimiento de errores con logs y trazas en un solo sitio, y un servidor MCP para que los agentes de IA lean los errores de producción." } },
+  { name: "12happy", url: "https://www.12hpy.com", category: "observability", tags: ["uptime", "status pages", "alerts"], description: { en: "Uptime monitoring for websites, APIs and servers with hosted status pages; a failure is confirmed from a second location before it alerts.", es: "Monitorización de uptime para sitios web, APIs y servidores con páginas de estado alojadas; cada caída se confirma desde una segunda ubicación antes de avisar." } },
 
   // CI/CD
   { name: "GitHub Actions", url: "https://github.com/features/actions", category: "ci", featured: true, tags: ["ci", "automation", "github"], description: { en: "Automate builds, tests, releases and workflows next to your code.", es: "Automatiza builds, tests, releases y workflows junto a tu código." } },
