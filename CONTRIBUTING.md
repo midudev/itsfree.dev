@@ -18,7 +18,7 @@ Every listed product should:
 
 ## Local setup
 
-Use Node.js 22 or newer and pnpm.
+Use Node.js 24 or newer and pnpm.
 
 ```bash
 pnpm install

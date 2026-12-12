@@ -22,7 +22,7 @@ It focuses on products with a practical free tier—not just a short trial—and
 
 ## Run locally
 
-Requirements: Node.js 22 or newer and [pnpm](https://pnpm.io/).
+Requirements: Node.js 24 or newer and [pnpm](https://pnpm.io/).
 
 ```bash
 pnpm install
