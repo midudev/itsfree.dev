@@ -123,6 +123,7 @@ const pricingUrls: Record<string, string> = {
   "Microsoft Clarity": "https://clarity.microsoft.com/pricing",
   "Axiom": "https://axiom.co/pricing",
   "AnyHook": "https://anyhook.net/pricing",
+  "UsageRail": "https://usagerail.com/pricing",
   "Pipedream": "https://pipedream.com/docs/pricing",
   "Flagsmith": "https://www.flagsmith.com/pricing",
   "Beeceptor": "https://beeceptor.com/pricing",
@@ -318,6 +319,7 @@ const resourceCatalog: Omit<Resource, "slug" | "pricingUrl" | "freeTier" | "acce
   { name: "Reqres", url: "https://reqres.in", faviconFile: "reqres.in.png", category: "api", tags: ["mock", "rest", "prototyping"], description: { en: "Hosted REST API simulating real CRUD operations and JSON responses for front-end prototyping.", es: "API REST alojada que simula operaciones CRUD reales y respuestas JSON para prototipar frontends." } },
   { name: "Scalar", url: "https://scalar.com", faviconFile: "scalar.com.png", category: "api", tags: ["openapi", "docs", "testing"], description: { en: "Modern, interactive API documentation generator and REST client supporting OpenAPI and Swagger specifications.", es: "Generador moderno e interactivo de documentación de APIs y cliente REST compatible con OpenAPI y Swagger." } },
   { name: "AnyHook", url: "https://anyhook.net", category: "api", tags: ["webhooks", "retries", "logs"], description: { en: "Take delivery of inbound webhooks without running your own endpoint: retries, event log and replay.", es: "Recibe webhooks entrantes sin montar tu propio endpoint: reintentos, registro de eventos y reenvío." } },
+  { name: "UsageRail", url: "https://usagerail.com", faviconFile: "usagerail.com.png", category: "api", tags: ["api keys", "rate limits", "billing"], description: { en: "Add customer API keys, rate limits, quotas and Stripe billing to your own API with an open-source Node.js or Python SDK.", es: "Con el SDK open source para Node.js o Python, añade a tu API claves por cliente, límites de peticiones, cuotas y facturación con Stripe." } },
 
   // Design
   { name: "Figma", url: "https://www.figma.com", category: "design", featured: true, tags: ["ui", "prototype", "collaboration"], description: { en: "Collaborative interface design, prototyping and developer handoff.", es: "Diseño de interfaces, prototipado y handoff colaborativo." } },
