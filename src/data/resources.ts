@@ -22,7 +22,7 @@ export interface Resource {
   featured?: boolean
 }
 
-export const sourceReviewedAt = "2026-10-17"
+export const sourceReviewedAt = "2026-12-16"
 
 export const categories: Category[] = [
   { id: "hosting", icon: "cloud-computing", name: { en: "Hosting & deploy", es: "Hosting y deploy" } },
@@ -118,6 +118,7 @@ const pricingUrls: Record<string, string> = {
   "Amplitude": "https://amplitude.com/pricing",
   "Google Analytics": "https://marketingplatform.google.com/about/analytics/compare/",
   "Umami": "https://umami.is/pricing",
+  "MaxGrowth": "https://maxgrowth.ai/en/services/pricing.html",
   "Ahrefs Web Analytics": "https://ahrefs.com/web-analytics",
   "Cloudflare Web Analytics": "https://developers.cloudflare.com/web-analytics/",
   "Microsoft Clarity": "https://clarity.microsoft.com/pricing",
@@ -291,6 +292,7 @@ const resourceCatalog: Omit<Resource, "slug" | "pricingUrl" | "freeTier" | "acce
   { name: "Mixpanel", url: "https://mixpanel.com", category: "analytics", tags: ["product", "funnels", "retention"], description: { en: "Understand product usage through events, funnels, cohorts and retention.", es: "Entiende el uso con eventos, funnels, cohortes y retención." } },
   { name: "Amplitude", url: "https://amplitude.com", category: "analytics", tags: ["product", "journeys", "experiments"], description: { en: "Digital analytics for user journeys, behavior and product experiments.", es: "Analítica digital para journeys, comportamiento y experimentos." } },
   { name: "Google Analytics", url: "https://analytics.google.com", category: "analytics", tags: ["web", "traffic", "google"], description: { en: "Widely supported web and app traffic analytics from Google.", es: "Analítica de tráfico web y apps de Google con gran soporte." } },
+  { name: "MaxGrowth", url: "https://maxgrowth.ai/en/services/geo.html", category: "analytics", tags: ["seo", "ai search", "crawlers"], description: { en: "Free no-login AI Crawler Checker (22 AI bots and live WAF/JS fetch checks) and 6-engine AI Visibility Test across ChatGPT, Perplexity, Gemini, Qwen, Doubao and DeepSeek.", es: "Comprobador gratuito sin registro de 22 rastreadores de IA (robots.txt y pruebas HTTP/WAF en vivo) y test de visibilidad en 6 asistentes de IA (ChatGPT, Perplexity, Gemini, Qwen, Doubao y DeepSeek)." } },
   { name: "Umami", url: "https://umami.is", category: "analytics", featured: true, tags: ["privacy", "web", "simple"], description: { en: "Clean, privacy-minded website analytics with straightforward reports.", es: "Analítica web limpia y centrada en privacidad con informes sencillos." } },
   { name: "Ahrefs Web Analytics", url: "https://ahrefs.com/web-analytics", category: "analytics", featured: true, tags: ["privacy", "web", "cookie-free"], description: { en: "Simple, cookie-free website analytics with AI traffic, funnels and SEO context from Ahrefs.", es: "Analítica web simple y sin cookies, con tráfico de IA, funnels y contexto SEO de Ahrefs." } },
   { name: "Cloudflare Web Analytics", url: "https://www.cloudflare.com/web-analytics/", faviconFile: "cloudflare.com.webp", category: "analytics", tags: ["privacy", "web", "free"], description: { en: "Privacy-first web analytics from Cloudflare: no cookies, no personal data, free for any site.", es: "Analítica web privacy-first de Cloudflare: sin cookies, sin datos personales y gratis para cualquier web." } },
