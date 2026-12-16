@@ -28,6 +28,7 @@ export const accessRequirements: Partial<Record<string, AccessRequirement>> = {
   "Webhook.site": "no-signup",
   "Shields.io": "no-signup",
   "Smee.io": "no-signup",
+  "MaxGrowth": "no-signup",
 }
 
 /**
@@ -191,6 +192,7 @@ export const freeTiers: Record<string, LocalizedFreeTier> = {
   "Plunk": { en: "Free plan: 1,000 emails per month, unlimited contacts, automated event workflows, and full API access.", es: "Plan gratis: 1.000 emails al mes, contactos ilimitados, workflows automatizados y acceso completo a la API." },
   "Courier": { en: "Developer plan: 10,000 sends/month across all channels, with journeys, broadcasts, SDKs and 7-day log retention.", es: "Plan Developer: 10.000 envíos/mes en todos los canales, con journeys, broadcasts, SDKs y 7 días de logs." },
   "Loops": { en: "Free plan: up to 1,000 subscribed contacts and 4,000 sends per rolling 30 days, with API access, workflows and custom domains.", es: "Plan gratis: hasta 1.000 contactos suscritos y 4.000 envíos cada 30 días, con API, workflows y dominios propios." },
+  "MaxGrowth": { en: "Free with no sign-up or card: AI Crawler Checker (22 AI bots plus live WAF/JS fetch checks), llms.txt generator, and 2 free 6-engine AI visibility tests per day (5 buyer prompts each).", es: "Gratis sin registro ni tarjeta: comprobador de 22 bots de IA con pruebas HTTP/WAF en vivo, generador de llms.txt y 2 tests diarios de visibilidad en 6 asistentes de IA (5 preguntas cada uno)." },
   "Aptabase": { en: "Free cloud plan: 20,000 events/month, unlimited applications, real-time insights, and choice of EU or US data centers.", es: "Plan cloud gratis: 20.000 eventos al mes, aplicaciones ilimitadas, métricas en tiempo real y centros de datos en la UE o EE.UU." },
   "Shields.io": { en: "Free and open source: hosted badges for hundreds of services, custom JSON endpoints and dynamic badges with no sign-up required.", es: "Gratis y open source: badges para cientos de servicios, endpoints JSON personalizados y badges dinámicos sin registro." },
 }
