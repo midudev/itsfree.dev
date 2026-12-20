@@ -22,7 +22,7 @@ export interface Resource {
   featured?: boolean
 }
 
-export const sourceReviewedAt = "2026-10-17"
+export const sourceReviewedAt = "2026-12-20"
 
 export const categories: Category[] = [
   { id: "hosting", icon: "cloud-computing", name: { en: "Hosting & deploy", es: "Hosting y deploy" } },
@@ -72,6 +72,7 @@ const pricingUrls: Record<string, string> = {
   "NotebookLM": "https://notebooklm.google/plans?hl=en",
   "Cloudflare Workers AI": "https://developers.cloudflare.com/workers-ai/platform/pricing/",
   "Freebuff": "https://freebuff.com/",
+  "Orkas": "https://orkas.ai/pricing/",
   "OpenRouter": "https://openrouter.ai/models",
   "Keywords AI": "https://keywordsai.co/pricing",
   "Pollinations.AI": "https://pollinations.ai/docs",
@@ -229,6 +230,7 @@ const resourceCatalog: Omit<Resource, "slug" | "pricingUrl" | "freeTier" | "acce
   { name: "NotebookLM", url: "https://notebooklm.google", faviconFile: "notebooklm.google.webp", category: "ai", tags: ["research", "sources", "gemini"], description: { en: "Research and reason across documents, websites, audio and other sources with grounded Gemini answers.", es: "Investiga y razona sobre documentos, webs, audio y otras fuentes con respuestas de Gemini basadas en tus materiales." } },
   { name: "Cloudflare Workers AI", url: "https://developers.cloudflare.com/workers-ai/", faviconFile: "cloudflare.com.webp", category: "ai", tags: ["serverless", "edge", "models"], description: { en: "Run serverless open-source AI models on Cloudflare's global GPU network.", es: "Ejecuta modelos de IA open source de forma serverless en la red global de GPU de Cloudflare." } },
   { name: "Freebuff", url: "https://freebuff.com/", faviconFile: "freebuff.com.svg", category: "ai", featured: true, tags: ["coding agent", "cli", "app builder"], description: { en: "A free, ad-supported coding agent available in the terminal, browser and cloud workspaces.", es: "Agente de programación gratuito financiado con anuncios, disponible en terminal, navegador y workspaces cloud." } },
+  { name: "Orkas", url: "https://orkas.ai/", category: "ai", tags: ["coding agents", "desktop", "local-first"], description: { en: "Open-source desktop workspace for coordinating installed coding agents and reviewing their output alongside project files on macOS and Windows.", es: "Espacio de trabajo de escritorio de código abierto para coordinar agentes de programación instalados y revisar sus resultados junto con los archivos del proyecto en macOS y Windows." } },
   { name: "OpenRouter", url: "https://openrouter.ai/models?q=free", faviconFile: "openrouter.ai.webp", category: "ai", tags: ["llm", "gateway", "models"], description: { en: "One API for many language models, including a rotating selection of free models.", es: "Una API para muchos LLM, incluida una selección cambiante de modelos gratis." } },
   { name: "Keywords AI", url: "https://keywordsai.co", category: "ai", tags: ["gateway", "monitoring", "llm"], description: { en: "Call and monitor many language models through one consistent interface.", es: "Usa y monitoriza muchos modelos de lenguaje desde una interfaz común." } },
   { name: "Pollinations.AI", url: "https://pollinations.ai", category: "ai", tags: ["images", "api", "open source"], description: { en: "Generate AI images through a free API without sign-up or API keys.", es: "Genera imágenes con IA mediante una API gratis sin registro ni claves." } },
