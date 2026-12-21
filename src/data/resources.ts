@@ -56,6 +56,7 @@ const pricingUrls: Record<string, string> = {
   "Nhost": "https://nhost.io/pricing",
   "InsForge": "https://insforge.dev/pricing",
   "Neon": "https://neon.com/pricing",
+  "BackupDrill": "https://backupdrill.com/pricing",
   "Turso": "https://turso.tech/pricing",
   "MongoDB Atlas": "https://www.mongodb.com/pricing",
   "Upstash": "https://upstash.com/pricing",
@@ -216,6 +217,7 @@ const resourceCatalog: Omit<Resource, "slug" | "pricingUrl" | "freeTier" | "acce
   { name: "TiDB Cloud", url: "https://tidbcloud.com", faviconFile: "tidbcloud.com.png", category: "data", tags: ["mysql", "distributed", "serverless"], description: { en: "Serverless distributed SQL database compatible with MySQL with auto-scaling.", es: "Base de datos SQL distribuida serverless compatible con MySQL y auto-escalado." } },
   { name: "Convex", url: "https://www.convex.dev", faviconFile: "convex.dev.png", category: "data", tags: ["backend", "realtime", "typescript"], description: { en: "Reactive backend platform with automatic TypeScript database, cloud functions, and realtime state.", es: "Plataforma de backend reactivo con base de datos TypeScript, funciones serverless y estado en tiempo real." } },
   { name: "Qdrant Cloud", url: "https://qdrant.tech", faviconFile: "qdrant.tech.png", category: "data", tags: ["vectors", "embeddings", "ai"], description: { en: "High-performance vector search engine and database for LLM embeddings and AI search.", es: "Motor y base de datos vectorial de alto rendimiento para embeddings de LLMs y búsqueda semántica con IA." } },
+  { name: "BackupDrill", url: "https://backupdrill.com", faviconFile: "backupdrill.com.png", category: "data", tags: ["supabase", "backup", "restore testing"], description: { en: "Back up your Supabase database to your own bucket or Google Drive, then test the backup by restoring it into a temporary Postgres database.", es: "Guarda una copia de tu base de datos de Supabase en tu bucket o en Google Drive y prueba la restauración en una base de datos temporal de Postgres." } },
 
   // AI
   { name: "Braintrust", url: "https://www.braintrustdata.com", category: "ai", tags: ["evals", "prompts", "data"], description: { en: "Evaluate AI applications, compare prompts and manage test datasets.", es: "Evalúa aplicaciones de IA, compara prompts y gestiona datasets de prueba." } },
