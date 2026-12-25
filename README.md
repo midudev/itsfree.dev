@@ -37,10 +37,10 @@ The development server is available at `http://localhost:4321` by default.
 | --- | --- |
 | `pnpm dev` | Start the Astro development server. |
 | `pnpm check` | Run Astro and TypeScript diagnostics. |
-| `pnpm build` | Validate and generate the production site in `dist/`. |
+| `pnpm build` | Validate and generate the production site in `.cloudflare/output/`. |
 | `pnpm preview` | Preview the generated production build. |
 | `pnpm preview:cloudflare` | Build and preview the site in the Workers runtime. |
-| `pnpm deploy` | Build and deploy the static assets with Wrangler. |
+| `pnpm run deploy` | Build and deploy the Worker and static assets with `cf`. |
 
 ## Project structure
 
@@ -61,7 +61,7 @@ The catalog lives primarily in [`src/data/resources.ts`](src/data/resources.ts),
 
 ## Deploy to Cloudflare Workers
 
-The project is configured as an assets-only Cloudflare Worker in [`wrangler.jsonc`](wrangler.jsonc). Astro generates a static `dist/` directory and Wrangler uploads it to Workers Static Assets; no SSR adapter or Worker entrypoint is required.
+Astro builds the site with the Cloudflare adapter. The Worker in `src/worker.ts` handles language redirects and serves the static pages. Workers Builds follows `main`, runs `pnpm run build` and deploys with `pnpm exec cf deploy --prebuilt`. Custom domains and routing are configured in [`cloudflare.config.ts`](cloudflare.config.ts).
 
 To preview the production build locally:
 
@@ -72,8 +72,8 @@ pnpm preview:cloudflare
 To deploy from an authenticated local environment:
 
 ```bash
-pnpm exec wrangler login
-pnpm deploy
+pnpm exec cf auth login
+pnpm run deploy
 ```
 
 For [Cloudflare Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/), connect this GitHub repository and use:

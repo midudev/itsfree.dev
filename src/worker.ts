@@ -1,12 +1,5 @@
-interface Env {
-  ASSETS: {
-    fetch(request: Request): Promise<Response>
-  }
-}
-
-type SupportedLocale = "en" | "es"
-const localeCookieName = "itsfree_locale"
-const localeCookieMaxAge = 60 * 60 * 24 * 365
+import astro from "@astrojs/cloudflare/entrypoints/server"
+import { localeCookieName, type SupportedLocale } from "./lib/language"
 
 function getCookieLocale(header: string | null): SupportedLocale | null {
   if (!header) return null
@@ -63,39 +56,10 @@ function withLocaleVary(response: Response): Response {
   })
 }
 
-function getSafeLanguageRedirect(locale: SupportedLocale, requestedPath: string | null): string {
-  const fallback = locale === "es" ? "/es" : "/"
-  if (!requestedPath?.startsWith("/") || requestedPath.startsWith("//")) return fallback
-
-  const destination = new URL(requestedPath, "https://itsfree.dev")
-  const isSpanishPath = destination.pathname === "/es" || destination.pathname.startsWith("/es/")
-
-  if ((locale === "es" && !isSpanishPath) || (locale === "en" && isSpanishPath)) return fallback
-  return `${destination.pathname}${destination.search}${destination.hash}`
-}
-
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url)
-    const languageRoute = url.pathname.match(/^\/language\/(en|es)\/?$/)
-
-    if (languageRoute) {
-      if (request.method !== "GET" && request.method !== "HEAD") {
-        return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } })
-      }
-
-      const locale = languageRoute[1] as SupportedLocale
-      const destination = new URL(getSafeLanguageRedirect(locale, url.searchParams.get("redirect")), url)
-
-      return new Response(null, {
-        status: 302,
-        headers: {
-          "Cache-Control": "private, no-store",
-          Location: destination.toString(),
-          "Set-Cookie": `${localeCookieName}=${locale}; Max-Age=${localeCookieMaxAge}; Path=/; Secure; HttpOnly; SameSite=Lax`,
-        },
-      })
-    }
+    if (url.pathname.startsWith("/language/")) return astro.fetch(request, env, ctx)
 
     if ((request.method === "GET" || request.method === "HEAD") && url.pathname === "/") {
       const locale = getCookieLocale(request.headers.get("Cookie"))

@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /language/
 
 Sitemap: https://itsfree.dev/sitemap.xml

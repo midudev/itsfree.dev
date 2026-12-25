@@ -46,10 +46,12 @@ const faviconUrl = getResourceFaviconUrl(resource)
 const screenshotUrl = `https://api.sitelookeratter.com/screenshot?url=${encodeURIComponent(resource.url)}&device=desktop&format=webp&darkMode=true&removeCookies=true&blockAds=true&removeChat=true&removePopups=true`
 const reviewedDate = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric" }).format(new Date(`${sourceReviewedAt}T12:00:00Z`))
 const pageUrl = `https://itsfree.dev${pagePath}`
+const withFinalStop = (copy: string) => /[.!?)]$/.test(copy) ? copy : `${copy}.`
 const pageDescription = t({
-  en: `Review ${resource.name}'s free tier, current limits, pricing, access requirements, practical use cases and developer alternatives.`,
-  es: `Analiza el plan gratuito de ${resource.name}, sus límites, precios, requisitos, casos de uso y alternativas para developers.`,
+  en: `${resource.name} free tier — ${withFinalStop(resource.freeTier.en.replace(/^Free(?: forever)?:\s*/i, ""))} Compare limits, pricing and alternatives.`,
+  es: `Plan gratuito de ${resource.name} — ${withFinalStop(resource.freeTier.es.replace(/^Gratis(?: para siempre)?:\s*/i, ""))} Compara límites, precios y alternativas.`,
 })
+const categoryPath = `${localePrefix}/categories/${category.id}`
 const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
@@ -68,7 +70,7 @@ const structuredData = {
       "@type": "BreadcrumbList",
       itemListElement: [
         { "@type": "ListItem", position: 1, name: t({ en: "Directory", es: "Directorio" }), item: `https://itsfree.dev${localePrefix || "/"}` },
-        { "@type": "ListItem", position: 2, name: category.name[locale], item: `https://itsfree.dev${localePrefix}/categories/${category.id}` },
+        { "@type": "ListItem", position: 2, name: category.name[locale], item: `https://itsfree.dev${categoryPath}` },
         { "@type": "ListItem", position: 3, name: resource.name, item: pageUrl },
       ],
     },
@@ -90,6 +92,7 @@ const structuredData = {
 ---
 
 <Layout title={t({ en: `${resource.name} free tier & pricing | it's free*`, es: `Plan gratuito y precios de ${resource.name} | it's free*` })} description={pageDescription} locale={locale} canonical={pagePath} alternate={alternateUrl}>
+  <link slot="head" rel="preconnect" href="https://api.sitelookeratter.com" />
   <div class="site-shell detail-shell">
     <header class="topbar" transition:name="site-header" transition:animate="none">
       <a class="brand" href={localePrefix || "/"} aria-label="it's free home">
@@ -105,14 +108,14 @@ const structuredData = {
           <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"></path></svg>
           <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 15.5A8.4 8.4 0 0 1 8.5 3.6 8.4 8.4 0 1 0 20.4 15.5Z"></path></svg>
         </button>
-        <a class="language-button" href={languageSwitchUrl} lang={locale === "es" ? "en" : "es"} rel="nofollow" aria-label={t({ en: "Cambiar a español", es: "Switch to English" })}>{locale === "es" ? "EN" : "ES"}</a>
+        <a class="language-button" href={languageSwitchUrl} lang={locale === "es" ? "en" : "es"} rel="nofollow" aria-label={t({ en: "ES, cambiar a español", es: "EN, switch to English" })}>{locale === "es" ? "EN" : "ES"}</a>
       </div>
     </header>
 
     <main class="detail-main">
       <nav class="breadcrumbs" aria-label="Breadcrumb">
         <a href={localePrefix || "/"}>{t({ en: "Directory", es: "Directorio" })}</a><span>/</span>
-        <a href={`${localePrefix || "/"}#directory`}>{t({ en: category.name.en, es: category.name.es })}</a><span>/</span>
+        <a href={categoryPath}>{t({ en: category.name.en, es: category.name.es })}</a><span>/</span>
         <strong>{resource.name}</strong>
       </nav>
 
@@ -144,8 +147,8 @@ const structuredData = {
           <figure class="site-screenshot">
             <div class="browser-chrome" aria-hidden="true"><i></i><i></i><i></i><span>{new URL(resource.url).hostname}</span></div>
             <div class="screenshot-frame">
-              <div class="screenshot-fallback" aria-hidden="true"><img src={faviconUrl} alt="" referrerpolicy="no-referrer" /><strong>{resource.name}</strong><span data-preview-status data-error-copy={t({ en: "Preview temporarily unavailable", es: "Preview no disponible temporalmente" })}>{t({ en: "Loading website preview…", es: "Recuperando vista previa…" })}</span></div>
-              <img data-screenshot src={screenshotUrl} alt={`Screenshot of the ${resource.name} website`} loading="eager" decoding="async" referrerpolicy="no-referrer" />
+              <div class="screenshot-fallback" aria-hidden="true"><img src={faviconUrl} alt="" width="64" height="64" decoding="async" referrerpolicy="no-referrer" /><strong>{resource.name}</strong><span data-preview-status data-error-copy={t({ en: "Preview temporarily unavailable", es: "Preview no disponible temporalmente" })}>{t({ en: "Loading website preview…", es: "Recuperando vista previa…" })}</span></div>
+              <img data-screenshot src={screenshotUrl} alt={t({ en: `Screenshot of the ${resource.name} website`, es: `Captura de la web de ${resource.name}` })} width="1280" height="720" loading="eager" fetchpriority="high" decoding="async" referrerpolicy="no-referrer" />
             </div>
             <figcaption><span>{t({ en: "Website preview", es: "Vista previa de la web" })}</span><a href={resource.url} target="_blank" rel="noreferrer">{new URL(resource.url).hostname} ↗</a></figcaption>
           </figure>
@@ -222,16 +225,15 @@ const structuredData = {
       <section class="related-section" aria-labelledby="related-title">
         <div class="section-heading-compact">
           <div><p class="section-kicker">// KEEP_EXPLORING</p><h2 id="related-title">{t({ en: `Alternatives to ${resource.name}`, es: `Alternativas a ${resource.name}` })}</h2></div>
-          <a href={`${localePrefix || "/"}#directory`}>{t({ en: "View the whole category →", es: "Ver toda la categoría →" })}</a>
+          <a href={categoryPath}>{t({ en: "View the whole category →", es: "Ver toda la categoría →" })}</a>
         </div>
         <div class="related-grid">
           {relatedResources.map((related) => (
             <article class="related-card">
-              <div><img src={getResourceFaviconUrl(related)} alt="" width="28" height="28" referrerpolicy="no-referrer" /><CategoryIcon name={category.icon} size={18} /></div>
-              <h3>{related.name}</h3>
+              <div><img src={getResourceFaviconUrl(related)} alt="" width="28" height="28" loading="lazy" decoding="async" referrerpolicy="no-referrer" /><CategoryIcon name={category.icon} size={18} /></div>
+              <h3><a href={`${localePrefix}/tools/${related.slug}`}>{related.name}</a></h3>
               <p>{t({ en: related.description.en, es: related.description.es })}</p>
               <div>{related.tags.slice(0, 2).map((tag) => <span>{tag}</span>)}</div>
-              <a href={`${localePrefix}/tools/${related.slug}`} aria-label={t({ en: `Read about ${related.name}`, es: `Leer sobre ${related.name}` })}></a>
             </article>
           ))}
         </div>
