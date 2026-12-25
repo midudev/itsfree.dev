@@ -76,15 +76,6 @@ pnpm exec cf auth login
 pnpm run deploy
 ```
 
-For [Cloudflare Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/), connect this GitHub repository and use:
-
-- Production branch: `main`
-- Build command: `pnpm build`
-- Deploy command: `pnpm exec wrangler deploy`
-- Root directory: `/`
-
-After the first deployment, attach `itsfree.dev` as a custom domain from the Worker's **Settings → Domains & Routes** section. The custom domain is intentionally not hard-coded in `wrangler.jsonc`, so preview deployments and different Cloudflare accounts remain safe to use.
-
 ## Contributing
 
 Corrections and genuinely useful additions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
