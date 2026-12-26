@@ -186,6 +186,7 @@ const pricingUrls: Record<string, string> = {
   "Courier": "https://www.courier.com/pricing/",
   "Loops": "https://loops.so/pricing",
   "Aptabase": "https://aptabase.com/pricing",
+  "A7s Analytics": "https://a7s.ai/docs/plans-and-limits",
   "Shields.io": "https://shields.io",
 }
 
@@ -297,6 +298,7 @@ const resourceCatalog: Omit<Resource, "slug" | "pricingUrl" | "freeTier" | "acce
   { name: "Microsoft Clarity", url: "https://clarity.microsoft.com", category: "analytics", tags: ["heatmaps", "replay", "web"], description: { en: "Free heatmaps and session recordings for understanding website behavior.", es: "Mapas de calor y grabaciones gratis para entender el comportamiento web." } },
   { name: "Axiom", url: "https://axiom.co", category: "analytics", tags: ["events", "logs", "datasets"], description: { en: "Store and explore event data and logs with fast queries and dashboards.", es: "Almacena y explora eventos y logs con consultas rápidas y dashboards." } },
   { name: "Aptabase", url: "https://aptabase.com", faviconFile: "aptabase.com.png", category: "analytics", tags: ["privacy", "mobile", "desktop"], description: { en: "Privacy-friendly, lightweight analytics built for mobile, desktop, and web applications.", es: "Analítica ligera y respetuosa con la privacidad diseñada para aplicaciones móviles, de escritorio y web." } },
+  { name: "A7s Analytics", url: "https://a7s.ai", faviconFile: "a7s.ai.svg", category: "analytics", tags: ["privacy", "cookie-free", "mcp"], description: { en: "Cookie-free web and AI traffic analytics with a lightweight <2 KB tracker, Search Console insights, and MCP/HTTP API access.", es: "Analítica web y de tráfico de IA sin cookies, con script ligero (<2 KB), datos de Search Console y acceso vía MCP y API HTTP." } },
 
   // APIs
   { name: "Pipedream", url: "https://pipedream.com", category: "api", tags: ["automation", "workflows", "api"], description: { en: "Connect APIs and run event-driven workflows with code when you need it.", es: "Conecta APIs y ejecuta workflows por eventos usando código cuando haga falta." } },
