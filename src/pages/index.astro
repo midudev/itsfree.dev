@@ -21,7 +21,6 @@ const pagePath = selectedCategory ? `${localePrefix}/categories/${selectedCatego
 
 const pageResources = selectedCategory ? resources.filter((resource) => resource.category === selectedCategory.id) : resources
 const totalResources = pageResources.length
-const featuredResources = pageResources.filter((resource) => resource.featured).length
 const featuredOrder = ["InsForge", "CodeRabbit", "Cloudflare", "Vercel"]
 const featuredRank = new Map(featuredOrder.map((name, index) => [name, index]))
 const sortedResources = [...pageResources].sort((first, second) => {
@@ -33,8 +32,10 @@ const sortedResources = [...pageResources].sort((first, second) => {
   return firstRank - secondRank
 })
 const reviewedDate = new Intl.DateTimeFormat(locale, {
-  month: "short",
+  day: "numeric",
+  month: "long",
   year: "numeric",
+  timeZone: "UTC",
 }).format(new Date(`${sourceReviewedAt}T12:00:00Z`))
 
 const categoryMap = new Map(categories.map((category) => [category.id, category]))
@@ -135,44 +136,28 @@ const homeStructuredData = {
   structuredData={homeStructuredData}
 >
   <Fragment slot="navigation">
-    <a href="#directory">{t({ en: "Explore", es: "Explorar" })}</a>
+    <a href="#resource-grid">{t({ en: "Explore", es: "Explorar" })}</a>
     {guide ? <a href="#guide">{t({ en: "Guide", es: "Guía" })}</a> : <a href="#about">{t({ en: "About", es: "Sobre el proyecto" })}</a>}
   </Fragment>
 
   <main id="main">
-    <section class:list={["hero", { "category-hero": guide }]} aria-labelledby="hero-title">
-      <div class="hero-glow" aria-hidden="true"></div>
+    <header class="hero" id="directory">
       {guide && selectedCategory ? (
-        <>
-          <nav class="eyebrow" aria-label={t({ en: "Breadcrumb", es: "Ruta de navegación" })}>
+        <div class="category-intro">
+          <nav aria-label={t({ en: "Breadcrumb", es: "Ruta de navegación" })}>
             <a href={localePrefix || "/"}>{t({ en: "Directory", es: "Directorio" })}</a>
             <span aria-hidden="true">/</span>
             <span aria-current="page">{selectedCategory.name[locale]}</span>
           </nav>
-          <h1 id="hero-title">{guide.title[locale]}</h1>
-          <p class="hero-copy">{homeDescription}</p>
-        </>
+          <h1>{guide.title[locale]}</h1>
+        </div>
       ) : (
-        <>
-          <h1 id="hero-title">
-            <span class="eyebrow"><span class="status-dot"></span>{t({ en: "Free developer tools", es: "Herramientas gratis para desarrolladores" })}</span>
-            <span>{t({ en: "Build more.", es: "Construye más." })}</span>{" "}
-            <span class="hero-accent">{t({ en: "Spend less.", es: "Gasta menos." })}</span>
-          </h1>
-          <p class="hero-copy">{t({ en: "Compare free plans for hosting, databases, AI and more. See the limits before you sign up.", es: "Compara planes gratuitos de hosting, bases de datos, IA y más. Consulta los límites antes de registrarte." })}</p>
-        </>
+        <hgroup class="home-intro">
+          <p>{t({ en: "Build more.", es: "Construye más." })} <span>{t({ en: "Spend less.", es: "Gasta menos." })}</span></p>
+          <h1>{t({ en: "Free developer tools and plan limits", es: "Herramientas gratis para desarrolladores" })}</h1>
+        </hgroup>
       )}
 
-      {!guide && <div class="hero-stats">
-        <div><strong>{totalResources}</strong><span>{t({ en: "resources", es: "recursos" })}</span></div>
-        <div><strong>{categories.length}</strong><span>{t({ en: "categories", es: "categorías" })}</span></div>
-        <div><strong>{featuredResources}</strong><span>{t({ en: "editor's picks", es: "recomendados" })}</span></div>
-        <div><strong><time datetime={sourceReviewedAt}>{reviewedDate}</time></strong><span>{t({ en: "last review", es: "última revisión" })}</span></div>
-      </div>}
-    </section>
-
-    <section class="directory" id="directory" aria-labelledby="directory-title">
-      <h2 class="sr-only" id="directory-title">{t({ en: "Find your next tool", es: "Encuentra tu próxima herramienta" })}</h2>
       <div class="search-panel" role="search">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
         <input
@@ -183,15 +168,29 @@ const homeStructuredData = {
           aria-controls="resource-grid"
           autocomplete="off"
           spellcheck="false"
-          placeholder={t({ en: `Search ${totalResources} tools by name, use case or technology…`, es: `Busca entre ${totalResources} herramientas…` })}
-          aria-label={t({ en: "Search resources", es: "Buscar recursos" })}
+          placeholder={t({ en: "Search tools…", es: "Buscar herramientas…" })}
+          aria-label={guide
+            ? t({ en: "Search tools in this category", es: "Buscar herramientas en esta categoría" })
+            : t({ en: "Search tools", es: "Buscar herramientas" })}
         />
+        <p role="status" aria-atomic="true"><span id="results-count">{totalResources}</span> <span id="results-label">{t({ en: "results", es: "resultados" })}</span></p>
         <kbd aria-hidden="true">/</kbd>
       </div>
+    </header>
+
+    <section class="directory" aria-labelledby="directory-title">
+      <h2 class="sr-only" id="directory-title">{t({ en: "Find your next tool", es: "Encuentra tu próxima herramienta" })}</h2>
 
       <div class="catalog-layout">
-        <nav class="category-sidebar" aria-label={t({ en: "Categories", es: "Categorías" })}>
-          <div class="category-label">{t({ en: "Browse by category", es: "Explora por categoría" })}</div>
+        <button type="button" class="category-picker" popovertarget="category-links">
+          <CategoryIcon name={selectedCategory?.icon ?? "layout-grid"} />
+          {t({ en: "Categories", es: "Categorías" })}
+        </button>
+        <nav id="category-links" class="category-sidebar" popover="auto" aria-label={t({ en: "Categories", es: "Categorías" })}>
+          <div class="category-label">
+            {t({ en: "Browse by category", es: "Explora por categoría" })}
+            <button type="button" popovertarget="category-links" popovertargetaction="hide" aria-label={t({ en: "Close categories", es: "Cerrar categorías" })}>×</button>
+          </div>
           <a class:list={["category-button", { active: !selectedCategory }]} href={`${localePrefix || "/"}#directory`} aria-current={!selectedCategory ? "page" : undefined}>
             <span class="category-icon"><CategoryIcon name="layout-grid" /></span>
             <span>{t({ en: "All resources", es: "Todos los recursos" })}</span>
@@ -208,16 +207,16 @@ const homeStructuredData = {
 
         <div class="results-column">
           <div class="results-toolbar">
-            <p role="status" aria-atomic="true"><span id="results-count">{totalResources}</span> <span id="results-label">{t({ en: "results", es: "resultados" })}</span></p>
             <div class="access-filters" role="group" aria-label={t({ en: "Filter by access requirements", es: "Filtrar por requisitos de acceso" })}>
               <button type="button" class="access-filter-pill" data-access-filter="all" aria-pressed="true">{t({ en: "All", es: "Todos" })}</button>
               <button type="button" class="access-filter-pill" data-access-filter="no-card" aria-pressed="false">{t({ en: "No card", es: "Sin tarjeta" })}</button>
               <button type="button" class="access-filter-pill" data-access-filter="no-signup" aria-pressed="false">{t({ en: "No sign-up", es: "Sin registro" })}</button>
             </div>
+            <p>{t({ en: "Last reviewed", es: "Revisado el" })} <time datetime={sourceReviewedAt}>{reviewedDate}</time></p>
           </div>
 
           <div class="resource-grid" id="resource-grid">
-            {sortedResources.map((resource) => {
+            {sortedResources.map((resource, index) => {
               const category = categoryMap.get(resource.category)!
               const accessLabel = accessLabels[resource.accessRequirement]
               const freeTier = cleanFreeTier(resource.freeTier[locale])
@@ -227,7 +226,7 @@ const homeStructuredData = {
                 <article class={`resource-card${resource.featured ? " is-featured" : ""}`} data-access={resource.accessRequirement} data-search={searchExtras}>
                   {resource.featured && <span class="featured-corner" title={t({ en: "Editor's pick", es: "Recomendado" })}>✦</span>}
                   <div class="card-topline">
-                    <img src={getResourceFaviconUrl(resource)} alt="" width="28" height="28" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+                    <img src={getResourceFaviconUrl(resource)} alt="" width="28" height="28" loading={index < 3 ? "eager" : "lazy"} decoding="async" referrerpolicy="no-referrer" />
                     <h3><a class="card-link" href={`${localePrefix}/tools/${resource.slug}`}>{resource.name}</a></h3>
                     <a class="card-arrow" href={resource.url} target="_blank" rel="noreferrer" aria-label={t({ en: `Visit ${resource.name}`, es: `Visitar ${resource.name}` })}>↗</a>
                   </div>
@@ -257,6 +256,7 @@ const homeStructuredData = {
         <div class="faq-intro">
           <p class="section-kicker">// {t({ en: "GUIDE", es: "GUÍA" })}</p>
           <h2 id="guide-title">{t({ en: "How to choose", es: "Cómo elegir" })}</h2>
+          <p>{guide.overview[locale]}</p>
           <p>{guide.idealFor[locale]}</p>
         </div>
         <div class="faq-list">

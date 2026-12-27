@@ -7,12 +7,25 @@ const filters = document.querySelectorAll<HTMLButtonElement>("[data-access-filte
 const categories = document.querySelector<HTMLElement>(".category-sidebar")!
 const active = categories.querySelector<HTMLElement>('[aria-current="page"]')!
 
-// Reveal the current category without scrolling the whole page.
-if (categories.scrollWidth > categories.clientWidth) {
-  categories.scrollLeft = active.offsetLeft - (categories.clientWidth - active.offsetWidth) / 2
-} else if (active.offsetTop + active.offsetHeight > categories.clientHeight) {
-  categories.scrollTop = active.offsetTop - (categories.clientHeight - active.offsetHeight) / 2
+function closeCategories() {
+  if (categories.popover && categories.matches(":popover-open")) categories.hidePopover()
 }
+
+// Keep the current link visible in both the sidebar and the compact category picker.
+function revealCategory() {
+  if (categories.scrollWidth > categories.clientWidth) {
+    categories.scrollLeft = active.offsetLeft - (categories.clientWidth - active.offsetWidth) / 2
+  } else if (categories.scrollHeight > categories.clientHeight) {
+    categories.scrollTop = active.offsetTop - (categories.clientHeight - active.offsetHeight) / 2
+  }
+}
+
+categories.addEventListener("toggle", revealCategory)
+categories.addEventListener("click", (event) => {
+  if ((event.target as Element).closest("a")) closeCategories()
+})
+window.matchMedia("(max-width: 820px)").addEventListener("change", closeCategories)
+revealCategory()
 
 function normalize(value: string) {
   return value
@@ -83,6 +96,7 @@ document.addEventListener("keydown", (event) => {
   if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return
   if (event.key === "/" && document.activeElement !== search) {
     event.preventDefault()
+    closeCategories()
     search.focus()
   }
   if (event.key === "Escape" && document.activeElement === search) {
