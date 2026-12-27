@@ -1,5 +1,4 @@
-import astro from "@astrojs/cloudflare/entrypoints/server"
-import { localeCookieName, type SupportedLocale } from "./lib/language"
+import { localeCookieName, switchLanguage, type SupportedLocale } from "./lib/language"
 
 function getCookieLocale(header: string | null): SupportedLocale | null {
   if (!header) return null
@@ -29,9 +28,10 @@ function getPreferredLocale(header: string | null): SupportedLocale {
         index,
       }
     })
-    .filter((candidate): candidate is { locale: SupportedLocale; quality: number; index: number } => (
-      candidate.locale !== null && candidate.quality > 0
-    ))
+    .filter(
+      (candidate): candidate is { locale: SupportedLocale; quality: number; index: number } =>
+        candidate.locale !== null && candidate.quality > 0,
+    )
     .sort((first, second) => second.quality - first.quality || first.index - second.index)
 
   return candidates[0]?.locale ?? "en"
@@ -59,11 +59,24 @@ function withLocaleVary(response: Response): Response {
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url)
-    if (url.pathname.startsWith("/language/")) return astro.fetch(request, env, ctx)
+    // Only the dev server renders Astro routes. Production serves prerendered HTML.
+    const serve = async (input: Request) => {
+      if (import.meta.env.MODE === "development") {
+        const { default: astro } = await import("@astrojs/cloudflare/entrypoints/server")
+        return astro.fetch(input, env, ctx)
+      }
+      return env.ASSETS.fetch(input)
+    }
+
+    if (url.pathname.startsWith("/language/")) {
+      if (import.meta.env.MODE === "development") return serve(request)
+      const locale = /^\/language\/(en|es)\/?$/.exec(url.pathname)?.[1]
+      return switchLanguage(locale, request, url)
+    }
 
     if ((request.method === "GET" || request.method === "HEAD") && url.pathname === "/") {
-      const locale = getCookieLocale(request.headers.get("Cookie"))
-        ?? getPreferredLocale(request.headers.get("Accept-Language"))
+      const locale =
+        getCookieLocale(request.headers.get("Cookie")) ?? getPreferredLocale(request.headers.get("Accept-Language"))
 
       if (locale === "es") {
         const destination = new URL("/es", url)
@@ -79,15 +92,15 @@ export default {
         })
       }
 
-      return withLocaleVary(await env.ASSETS.fetch(request))
+      return withLocaleVary(await serve(request))
     }
 
-    const response = await env.ASSETS.fetch(request)
+    const response = await serve(request)
 
     if (url.pathname.startsWith("/es/") && response.status === 404) {
       const fallbackUrl = new URL("/es/404.html", url)
       const fallbackRequest = new Request(fallbackUrl, request)
-      const fallback = await env.ASSETS.fetch(fallbackRequest)
+      const fallback = await serve(fallbackRequest)
 
       return new Response(request.method === "HEAD" ? null : fallback.body, {
         status: 404,

@@ -4,7 +4,9 @@ import { Code } from "astro:components"
 import LogoMark from "../../components/LogoMark.astro"
 import CategoryIcon from "../../components/CategoryIcon.astro"
 import { categories, getResourceFaviconUrl, resources, sourceReviewedAt, type Resource } from "../../data/resources"
-import { buildResourceDetail } from "../../data/resource-details"
+import { accessLabels } from "../../data/free-tiers"
+import { toolMetadata } from "../../lib/seo"
+import { accessCaveats, resourceGuides, categoryGuides } from "../../data/resource-details"
 import { getCodeExample } from "../../data/code-examples"
 import "../../styles/resource-detail.css"
 
@@ -21,36 +23,27 @@ const { resource, locale = "en" } = Astro.props as Props
 const t = <T,>(copy: { en: T; es: T }) => copy[locale]
 const localePrefix = locale === "es" ? "/es" : ""
 const pagePath = `${localePrefix}/tools/${resource.slug}`
-const alternateUrl = locale === "es" ? `/tools/${resource.slug}` : `/es/tools/${resource.slug}`
-const languageSwitchUrl = `/language/${locale === "es" ? "en" : "es"}?redirect=${encodeURIComponent(alternateUrl)}`
-const detail = buildResourceDetail(resource)
+const detail = resourceGuides[resource.name]
+const trial = resource.accessRequirement === "trial-only"
 const codeExample = getCodeExample(resource.slug)
 const category = categories.find((entry) => entry.id === resource.category)!
-const accessLabels = {
-  "no-card": { en: "No card required", es: "Sin tarjeta" },
-  "no-signup": { en: "No sign-up", es: "Sin registro" },
-  "card-for-full-limits": { en: "Card for full limits", es: "Tarjeta para la cuota completa" },
-  "trial-only": { en: "Trial only", es: "Solo prueba" },
-} as const
 const accessLabel = accessLabels[resource.accessRequirement]
 const relatedResources = resources
   .filter((candidate) => candidate.category === resource.category && candidate.slug !== resource.slug)
   .map((candidate) => ({
     resource: candidate,
-    affinity: candidate.tags.filter((tag) => resource.tags.includes(tag)).length + Number(Boolean(candidate.featured)),
+    affinity: candidate.tags.filter((tag) => resource.tags.includes(tag)).length * 2 + Number(Boolean(candidate.featured)),
   }))
   .sort((first, second) => second.affinity - first.affinity || first.resource.name.localeCompare(second.resource.name))
   .slice(0, 4)
   .map(({ resource }) => resource)
 const faviconUrl = getResourceFaviconUrl(resource)
+const hostname = new URL(resource.url).hostname
 const screenshotUrl = `https://api.sitelookeratter.com/screenshot?url=${encodeURIComponent(resource.url)}&device=desktop&format=webp&darkMode=true&removeCookies=true&blockAds=true&removeChat=true&removePopups=true`
 const reviewedDate = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric" }).format(new Date(`${sourceReviewedAt}T12:00:00Z`))
-const pageUrl = `https://itsfree.dev${pagePath}`
-const withFinalStop = (copy: string) => /[.!?)]$/.test(copy) ? copy : `${copy}.`
-const pageDescription = t({
-  en: `${resource.name} free tier — ${withFinalStop(resource.freeTier.en.replace(/^Free(?: forever)?:\s*/i, ""))} Compare limits, pricing and alternatives.`,
-  es: `Plan gratuito de ${resource.name} — ${withFinalStop(resource.freeTier.es.replace(/^Gratis(?: para siempre)?:\s*/i, ""))} Compara límites, precios y alternativas.`,
-})
+const siteUrl = Astro.site!.origin
+const pageUrl = siteUrl + pagePath
+const { title, description } = toolMetadata(resource, locale)
 const categoryPath = `${localePrefix}/categories/${category.id}`
 const structuredData = {
   "@context": "https://schema.org",
@@ -59,18 +52,17 @@ const structuredData = {
       "@type": "WebPage",
       "@id": `${pageUrl}#webpage`,
       url: pageUrl,
-      name: t({ en: `${resource.name} free tier, limits and pricing`, es: `Plan gratuito, límites y precios de ${resource.name}` }),
-      description: pageDescription,
-      dateModified: sourceReviewedAt,
+      name: title,
+      description,
       inLanguage: locale,
-      isPartOf: { "@id": "https://itsfree.dev/#website" },
+      isPartOf: { "@id": `${siteUrl}/#website` },
       mainEntity: { "@id": `${pageUrl}#software` },
     },
     {
       "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: t({ en: "Directory", es: "Directorio" }), item: `https://itsfree.dev${localePrefix || "/"}` },
-        { "@type": "ListItem", position: 2, name: category.name[locale], item: `https://itsfree.dev${categoryPath}` },
+        { "@type": "ListItem", position: 1, name: t({ en: "Directory", es: "Directorio" }), item: siteUrl + localePrefix },
+        { "@type": "ListItem", position: 2, name: category.name[locale], item: siteUrl + categoryPath },
         { "@type": "ListItem", position: 3, name: resource.name, item: pageUrl },
       ],
     },
@@ -79,189 +71,173 @@ const structuredData = {
       "@id": `${pageUrl}#software`,
       name: resource.name,
       url: resource.url,
-      sameAs: resource.url,
+      image: new URL(faviconUrl, siteUrl).href,
       applicationCategory: "DeveloperApplication",
       applicationSubCategory: category.name[locale],
       operatingSystem: "Web",
       description: resource.description[locale],
-      isAccessibleForFree: resource.accessRequirement !== "trial-only",
-      offers: { "@type": "Offer", price: "0", priceCurrency: "USD", description: resource.freeTier[locale], url: resource.pricingUrl },
+      isAccessibleForFree: !trial,
+      offers: trial ? undefined : { "@type": "Offer", price: "0", priceCurrency: "USD", description: resource.freeTier[locale], url: resource.pricingUrl },
     },
   ],
 }
 ---
 
-<Layout title={t({ en: `${resource.name} free tier & pricing | it's free*`, es: `Plan gratuito y precios de ${resource.name} | it's free*` })} description={pageDescription} locale={locale} canonical={pagePath} alternate={alternateUrl}>
-  <link slot="head" rel="preconnect" href="https://api.sitelookeratter.com" />
-  <div class="site-shell detail-shell">
-    <header class="topbar" transition:name="site-header" transition:animate="none">
-      <a class="brand" href={localePrefix || "/"} aria-label="it's free home">
-        <LogoMark />
-        <span class="brand-name">it's free<span>*</span></span>
-      </a>
-      <nav class="topbar-nav" aria-label="Primary navigation">
-        <a href={`${localePrefix || "/"}#directory`}>{t({ en: "Directory", es: "Directorio" })}</a>
-        <a class="active-link" href={pagePath}>{t({ en: "Resource", es: "Recurso" })}</a>
-      </nav>
-      <div class="topbar-actions">
-        <button class="icon-button" id="theme-toggle" type="button" aria-label="Use light theme">
-          <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"></path></svg>
-          <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 15.5A8.4 8.4 0 0 1 8.5 3.6 8.4 8.4 0 1 0 20.4 15.5Z"></path></svg>
-        </button>
-        <a class="language-button" href={languageSwitchUrl} lang={locale === "es" ? "en" : "es"} rel="nofollow" aria-label={t({ en: "ES, cambiar a español", es: "EN, switch to English" })}>{locale === "es" ? "EN" : "ES"}</a>
-      </div>
-    </header>
+<Layout title={title} description={description} locale={locale} canonical={pagePath} shellClass="detail-shell" structuredData={structuredData}>
+  <Fragment slot="navigation">
+    <a href={`${localePrefix || "/"}#directory`}>{t({ en: "Directory", es: "Directorio" })}</a>
+    <a href="#related-title">{t({ en: "Compare", es: "Comparar" })}</a>
+  </Fragment>
 
-    <main class="detail-main">
-      <nav class="breadcrumbs" aria-label="Breadcrumb">
-        <a href={localePrefix || "/"}>{t({ en: "Directory", es: "Directorio" })}</a><span>/</span>
-        <a href={categoryPath}>{t({ en: category.name.en, es: category.name.es })}</a><span>/</span>
-        <strong>{resource.name}</strong>
-      </nav>
+  <main id="main" class="detail-main">
+    <nav class="breadcrumbs" aria-label={t({ en: "Breadcrumb", es: "Ruta de navegación" })}>
+      <a href={localePrefix || "/"}>{t({ en: "Directory", es: "Directorio" })}</a><span aria-hidden="true">/</span>
+      <a href={categoryPath}>{t({ en: category.name.en, es: category.name.es })}</a><span aria-hidden="true">/</span>
+      <strong aria-current="page">{resource.name}</strong>
+    </nav>
 
-      <div class="detail-intro-grid">
-        <section class="detail-hero">
-          <div class="detail-identity">
-            <span class="detail-logo">
-              <img src={faviconUrl} alt="" width="48" height="48" referrerpolicy="no-referrer" />
-            </span>
-            <div>
-              <p class="section-kicker">// RESOURCE_PROFILE</p>
-              <h1>{resource.name}</h1>
-              <p class="detail-category">{t({ en: category.name.en, es: category.name.es })}</p>
-            </div>
+    <div class="detail-intro-grid">
+      <section class="detail-hero">
+        <div class="detail-identity">
+          <span class="detail-logo">
+            <img src={faviconUrl} alt="" width="48" height="48" referrerpolicy="no-referrer" />
+          </span>
+          <div>
+            <p class="section-kicker">// {t({ en: "TOOL", es: "HERRAMIENTA" })}</p>
+            <h1>{resource.name}</h1>
+            <p class="detail-category">{t({ en: category.name.en, es: category.name.es })}</p>
           </div>
-          <p class="detail-hero-summary">{t({ en: resource.description.en, es: resource.description.es })}</p>
-          <div class="detail-actions">
-            <a class="primary-visit" href={resource.url} target="_blank" rel="noreferrer">
-              <span>{t({ en: `Visit ${resource.name}`, es: `Visitar ${resource.name}` })}</span><span>↗</span>
-            </a>
-            <a class="back-directory" href={`${localePrefix || "/"}#directory`}>{t({ en: "Back to directory", es: "Volver al directorio" })}</a>
-          </div>
-        </section>
-
-        <section class="screenshot-section" aria-labelledby="preview-title">
-          <div class="section-heading-compact">
-            <div><p class="section-kicker">// LIVE_PREVIEW</p><h2 id="preview-title">{t({ en: "Official website", es: "Web oficial" })}</h2></div>
-          </div>
-          <figure class="site-screenshot">
-            <div class="browser-chrome" aria-hidden="true"><i></i><i></i><i></i><span>{new URL(resource.url).hostname}</span></div>
-            <div class="screenshot-frame">
-              <div class="screenshot-fallback" aria-hidden="true"><img src={faviconUrl} alt="" width="64" height="64" decoding="async" referrerpolicy="no-referrer" /><strong>{resource.name}</strong><span data-preview-status data-error-copy={t({ en: "Preview temporarily unavailable", es: "Preview no disponible temporalmente" })}>{t({ en: "Loading website preview…", es: "Recuperando vista previa…" })}</span></div>
-              <img data-screenshot src={screenshotUrl} alt={t({ en: `Screenshot of the ${resource.name} website`, es: `Captura de la web de ${resource.name}` })} width="1280" height="720" loading="eager" fetchpriority="high" decoding="async" referrerpolicy="no-referrer" />
-            </div>
-            <figcaption><span>{t({ en: "Website preview", es: "Vista previa de la web" })}</span><a href={resource.url} target="_blank" rel="noreferrer">{new URL(resource.url).hostname} ↗</a></figcaption>
-          </figure>
-        </section>
-      </div>
-
-      <div class="detail-layout">
-        <article class="detail-content">
-          <section class="content-section" aria-labelledby="about-resource">
-            <p class="section-kicker">// THE_SHORT_VERSION</p>
-            <h2 id="about-resource">{t({ en: `What is ${resource.name}?`, es: `¿Qué es ${resource.name}?` })}</h2>
-            {detail.longDescription.en.map((paragraph, index) => <p>{t({ en: paragraph, es: detail.longDescription.es[index] })}</p>)}
-          </section>
-
-          <section class="content-section" aria-labelledby="use-cases">
-            <p class="section-kicker">// WHEN_IT_FITS</p>
-            <h2 id="use-cases">{t({ en: "Practical use cases", es: "Casos de uso prácticos" })}</h2>
-            <div class="use-case-grid">
-              {detail.useCases.en.map((useCase, index) => (
-                <div class="use-case"><span>0{index + 1}</span><p>{t({ en: useCase, es: detail.useCases.es[index] })}</p></div>
-              ))}
-            </div>
-          </section>
-
-          <section class="content-section example-section" aria-labelledby="example-title">
-            <p class="section-kicker">// TRY_THIS_FIRST</p>
-            <h2 id="example-title">{t({ en: detail.exampleTitle.en, es: detail.exampleTitle.es })}</h2>
-            <ol class="example-steps">
-              {detail.exampleSteps.en.map((step, index) => (
-                <li><span>{index + 1}</span><p>{t({ en: step, es: detail.exampleSteps.es[index] })}</p></li>
-              ))}
-            </ol>
-          </section>
-
-          {codeExample && (
-            <section class="content-section code-example-section" aria-labelledby="code-example-title">
-              <p class="section-kicker">// QUICK_START</p>
-              <h2 id="code-example-title">{codeExample.title[locale]}</h2>
-              <p>{codeExample.description[locale]}</p>
-              <div class="code-window">
-                <div class="code-window-bar">
-                  <span aria-hidden="true"><i></i><i></i><i></i></span>
-                  <strong>{codeExample.filename}</strong>
-                  <small>{codeExample.lang}</small>
-                </div>
-                <Code code={codeExample.code} lang={codeExample.lang} theme="github-dark" />
-              </div>
-            </section>
-          )}
-
-          <section class="content-section" aria-labelledby="before-choosing">
-            <p class="section-kicker">// READ_BEFORE_USING</p>
-            <h2 id="before-choosing">{t({ en: "What to check before committing", es: "Qué revisar antes de elegirlo" })}</h2>
-            <div class="caveat-list">
-              {detail.caveats.en.map((caveat, index) => <p>{t({ en: caveat, es: detail.caveats.es[index] })}</p>)}
-            </div>
-          </section>
-        </article>
-
-        <aside class="fact-panel">
-          <p class="section-kicker">// FREE_PLAN_AT_A_GLANCE</p>
-          <div class:list={["access-badge", { "is-trial": resource.accessRequirement === "trial-only", "is-card-required": resource.accessRequirement === "card-for-full-limits" }]}>{t({ en: accessLabel.en, es: accessLabel.es })}</div>
-          <div class="free-allowance"><span>{t({ en: "Included at no cost", es: "Incluido sin coste" })}</span><p>{t({ en: resource.freeTier.en, es: resource.freeTier.es })}</p></div>
-          <dl>
-            <div><dt>{t({ en: "Best for", es: "Ideal para" })}</dt><dd>{t({ en: detail.idealFor.en, es: detail.idealFor.es })}</dd></div>
-            <div><dt>{t({ en: "Category", es: "Categoría" })}</dt><dd>{t({ en: category.name.en, es: category.name.es })}</dd></div>
-            <div><dt>{t({ en: "Last reviewed", es: "Última revisión" })}</dt><dd>{reviewedDate}</dd></div>
-          </dl>
-          <div class="fact-tags">{resource.tags.map((tag) => <span>{tag}</span>)}</div>
-          <a href={resource.pricingUrl} target="_blank" rel="noreferrer"><span>{t({ en: "Check current pricing", es: "Comprobar precios actuales" })}</span> ↗</a>
-        </aside>
-      </div>
-
-      <section class="related-section" aria-labelledby="related-title">
-        <div class="section-heading-compact">
-          <div><p class="section-kicker">// KEEP_EXPLORING</p><h2 id="related-title">{t({ en: `Alternatives to ${resource.name}`, es: `Alternativas a ${resource.name}` })}</h2></div>
-          <a href={categoryPath}>{t({ en: "View the whole category →", es: "Ver toda la categoría →" })}</a>
         </div>
-        <div class="related-grid">
-          {relatedResources.map((related) => (
-            <article class="related-card">
-              <div><img src={getResourceFaviconUrl(related)} alt="" width="28" height="28" loading="lazy" decoding="async" referrerpolicy="no-referrer" /><CategoryIcon name={category.icon} size={18} /></div>
-              <h3><a href={`${localePrefix}/tools/${related.slug}`}>{related.name}</a></h3>
-              <p>{t({ en: related.description.en, es: related.description.es })}</p>
-              <div>{related.tags.slice(0, 2).map((tag) => <span>{tag}</span>)}</div>
-            </article>
-          ))}
+        <p class="detail-hero-summary">{detail?.overview[locale] ?? resource.description[locale]}</p>
+        <div class="fact-tags">{resource.tags.map((tag) => <span>{tag}</span>)}</div>
+        <div class="detail-actions">
+          <a class="primary-visit" href={resource.url} target="_blank" rel="noreferrer">
+            <span>{t({ en: `Visit ${resource.name}`, es: `Visitar ${resource.name}` })}</span><span>↗</span>
+          </a>
+          <a class="back-directory" href="#related-title">{t({ en: "Compare tools ↓", es: "Comparar herramientas ↓" })}</a>
         </div>
       </section>
-    </main>
 
-    <footer class="footer detail-footer">
-      <a class="brand footer-brand" href={localePrefix || "/"}><LogoMark /><span class="brand-name">it's free<span>*</span></span></a>
-      <div class="footer-signature"><p>{t({ en: "Independent notes about genuinely useful free plans.", es: "Notas independientes sobre planes gratuitos realmente útiles." })}</p><p>{t({ en: "Always confirm limits with the provider before production use.", es: "Confirma siempre los límites con el proveedor antes de usarlo en producción." })}</p></div>
-      <a class="footer-directory-link" href={`${localePrefix || "/"}#directory`}>{t({ en: "Explore all resources →", es: "Explorar todos los recursos →" })}</a>
-    </footer>
-  </div>
+      <section class="fact-panel" aria-labelledby="plan-title">
+        <div class:list={["access-badge", { "is-trial": trial, "is-card-required": resource.accessRequirement === "card-for-full-limits" }]}>{accessLabel[locale]}</div>
+        <h2 id="plan-title">{trial
+          ? t({ en: "Free trial", es: "Prueba gratuita" })
+          : t({ en: "Free plan limits", es: "Límites del plan gratuito" })}</h2>
+        <p>{resource.freeTier[locale]}</p>
+        <div class="plan-links">
+          <a href={resource.pricingUrl} target="_blank" rel="noreferrer">{t({ en: "Check current pricing", es: "Consultar precios actuales" })} ↗</a>
+          <span>{t({ en: "Catalog review", es: "Revisión del catálogo" })} · <time datetime={sourceReviewedAt}>{reviewedDate}</time></span>
+        </div>
+      </section>
+    </div>
 
-  <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+    <details class="screenshot-section">
+      <summary>{t({ en: `Preview ${hostname}`, es: `Vista previa de ${hostname}` })}</summary>
+      <figure class="site-screenshot">
+        <div class="browser-chrome" aria-hidden="true"><i></i><i></i><i></i><span>{hostname}</span></div>
+        <div class="screenshot-frame">
+          <div class="screenshot-fallback" role="status"><img src={faviconUrl} alt="" width="64" height="64" decoding="async" referrerpolicy="no-referrer" /><strong>{resource.name}</strong><span data-preview-status data-error-copy={t({ en: "Preview temporarily unavailable", es: "Preview no disponible temporalmente" })}>{t({ en: "Loading website preview…", es: "Recuperando vista previa…" })}</span></div>
+          <img data-screenshot={screenshotUrl} hidden alt={t({ en: `Screenshot of the ${resource.name} website`, es: `Captura de la web de ${resource.name}` })} width="1280" height="720" decoding="async" referrerpolicy="no-referrer" />
+        </div>
+        <noscript><style is:inline>.screenshot-frame{display:none}</style><a href={screenshotUrl} rel="noreferrer nofollow">{t({ en: "Open preview", es: "Abrir vista previa" })}</a></noscript>
+        <figcaption><span>{t({ en: "Website preview", es: "Vista previa de la web" })}</span><a href={resource.url} target="_blank" rel="noreferrer">{hostname} ↗</a></figcaption>
+      </figure>
+    </details>
+
+    <article class="detail-content">
+      {detail && <>
+        <section class="content-section" aria-labelledby="about-resource">
+          <p class="section-kicker">// {t({ en: "OVERVIEW", es: "RESUMEN" })}</p>
+          <h2 id="about-resource">{t({ en: `What is ${resource.name}?`, es: `¿Qué es ${resource.name}?` })}</h2>
+          {detail.longDescription[locale].map((paragraph) => <p>{paragraph}</p>)}
+        </section>
+
+        <section class="content-section" aria-labelledby="use-cases">
+          <p class="section-kicker">// {t({ en: "EXAMPLES", es: "EJEMPLOS" })}</p>
+          <h2 id="use-cases">{t({ en: "Practical use cases", es: "Casos de uso prácticos" })}</h2>
+          <p>{detail.idealFor[locale]}</p>
+          <div class="use-case-grid">
+            {detail.useCases[locale].map((useCase, index) => (
+              <div class="use-case"><span>0{index + 1}</span><p>{useCase}</p></div>
+            ))}
+          </div>
+        </section>
+
+        <section class="content-section example-section" aria-labelledby="example-title">
+          <p class="section-kicker">// {t({ en: "FIRST_STEPS", es: "PRIMEROS_PASOS" })}</p>
+          <h2 id="example-title">{detail.exampleTitle[locale]}</h2>
+          <ol class="example-steps">
+            {detail.exampleSteps[locale].map((step, index) => (
+              <li><span>{index + 1}</span><p>{step}</p></li>
+            ))}
+          </ol>
+        </section>
+      </>}
+
+      {codeExample && (
+        <section class="content-section code-example-section" aria-labelledby="code-example-title">
+          <p class="section-kicker">// {t({ en: "QUICK_START", es: "INICIO_RÁPIDO" })}</p>
+          <h2 id="code-example-title">{codeExample.title[locale]}</h2>
+          <p>{codeExample.description[locale]}</p>
+          <div class="code-window">
+            <div class="code-window-bar">
+              <span aria-hidden="true"><i></i><i></i><i></i></span>
+              <strong>{codeExample.filename}</strong>
+              <small>{codeExample.lang}</small>
+            </div>
+            <Code code={codeExample.code} lang={codeExample.lang} theme="github-dark" />
+          </div>
+        </section>
+      )}
+
+      <section class="content-section" aria-labelledby="before-choosing">
+        <p class="section-kicker">// {t({ en: "CHECKLIST", es: "RECOMENDACIONES" })}</p>
+        <h2 id="before-choosing">{t({ en: "What to check before committing", es: "Qué revisar antes de elegirlo" })}</h2>
+        <div class="caveat-list">
+          <p>{accessCaveats[resource.accessRequirement][locale]}</p>
+          <p>{(detail ?? categoryGuides[category.id]).caveat[locale]}</p>
+        </div>
+      </section>
+    </article>
+
+    <section class="related-section" aria-labelledby="related-title">
+      <div class="section-heading-compact">
+        <div><p class="section-kicker">// {t({ en: "COMPARE", es: "COMPARAR" })}</p><h2 id="related-title">{t({ en: `Compare ${resource.name} with other tools`, es: `Compara ${resource.name} con otras herramientas` })}</h2></div>
+        <a href={categoryPath}>{t({ en: "View the whole category →", es: "Ver toda la categoría →" })}</a>
+      </div>
+      <div class="related-grid">
+        {relatedResources.map((related) => (
+          <article class="related-card">
+            <div><img src={getResourceFaviconUrl(related)} alt="" width="28" height="28" loading="lazy" decoding="async" referrerpolicy="no-referrer" /><CategoryIcon name={category.icon} size={18} /></div>
+            <h3><a href={`${localePrefix}/tools/${related.slug}`}>{related.name}</a></h3>
+            <p>{related.description[locale]}</p>
+            <span>{accessLabels[related.accessRequirement][locale]}</span>
+            <p>{related.freeTier[locale]}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer detail-footer">
+    <a class="brand footer-brand" href={localePrefix || "/"}><LogoMark /><span class="brand-name">it's free<span>*</span></span></a>
+    <div class="footer-signature"><p>{t({ en: "Independent notes about genuinely useful free plans.", es: "Notas independientes sobre planes gratuitos realmente útiles." })}</p><p>{t({ en: "Always confirm limits with the provider before production use.", es: "Confirma siempre los límites con el proveedor antes de usarlo en producción." })}</p></div>
+    <a class="footer-directory-link" href={`${localePrefix || "/"}#directory`}>{t({ en: "Explore all resources →", es: "Explorar todos los recursos →" })}</a>
+  </footer>
+
   <script>
-    const initializeScreenshotPreviews = () => {
-      document.querySelectorAll<HTMLImageElement>("[data-screenshot]").forEach((image) => {
-        if (image.dataset.enhanced === "true") return
-        image.dataset.enhanced = "true"
-        image.addEventListener("error", () => {
-          image.classList.add("is-unavailable")
-          const status = image.parentElement?.querySelector<HTMLElement>("[data-preview-status]")
-          if (status?.dataset.errorCopy) status.textContent = status.dataset.errorCopy
-        })
-      })
-    }
-
-    document.addEventListener("astro:page-load", initializeScreenshotPreviews)
-    initializeScreenshotPreviews()
+    const preview = document.querySelector<HTMLDetailsElement>(".screenshot-section")!
+    preview.addEventListener("toggle", () => {
+      if (!preview.open) return
+      const image = preview.querySelector<HTMLImageElement>("[data-screenshot]")!
+      if (image.hasAttribute("src")) return
+      const status = preview.querySelector<HTMLElement>("[data-preview-status]")!
+      image.onload = () => {
+        image.hidden = false
+        status.textContent = ""
+      }
+      image.onerror = () => { status.textContent = status.dataset.errorCopy! }
+      image.src = image.dataset.screenshot!
+    })
   </script>
 </Layout>

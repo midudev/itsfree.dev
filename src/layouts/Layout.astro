@@ -1,14 +1,15 @@
 ---
 import "../styles/global.css"
-import { ClientRouter } from "astro:transitions"
+import { pageUrls, serializeSchema } from "../lib/seo"
+import LogoMark from "../components/LogoMark.astro"
 
 export interface Props {
   title: string
   description?: string
   canonical?: string
-  alternate?: string
+  structuredData?: object
+  shellClass?: string
   locale?: "en" | "es"
-  image?: string
   type?: "website" | "article"
   noindex?: boolean
 }
@@ -17,26 +18,27 @@ const {
   title,
   description = "A curated bilingual directory of free tools and services for developers.",
   canonical,
-  alternate,
+  structuredData,
+  shellClass,
   locale = "en",
-  image,
   type = "website",
   noindex = false,
 } = Astro.props
 const siteUrl = Astro.site ?? new URL("https://itsfree.dev")
-const requestedCanonical = canonical ?? Astro.url.pathname
-const canonicalPath = requestedCanonical === "/" ? "/" : requestedCanonical.replace(/\/+$/, "")
-const canonicalUrl = canonicalPath === "/" ? siteUrl.origin : new URL(canonicalPath, siteUrl).href
-const alternatePath = alternate === "/" ? "/" : alternate?.replace(/\/+$/, "")
-const alternateUrl = alternatePath === "/" ? siteUrl.origin : alternatePath ? new URL(alternatePath, siteUrl).href : undefined
-const englishUrl = locale === "en" ? canonicalUrl : alternateUrl
-const spanishUrl = locale === "es" ? canonicalUrl : alternateUrl
-const imagePath = image ?? (locale === "es" ? "/og-es.jpg" : "/og-en.jpg")
-const imageUrl = new URL(imagePath, siteUrl)
-const imageAlt =
-  locale === "es"
-    ? "it's free* — catálogo de herramientas gratis para developers"
-    : "it's free* — curated free tools for developers"
+const es = locale === "es"
+const localePrefix = es ? "/es" : ""
+const { en: englishUrl, es: spanishUrl } = pageUrls(siteUrl, canonical ?? Astro.url.pathname)
+const canonicalUrl = es ? spanishUrl : englishUrl
+const switchPath = new URL(es ? englishUrl : spanishUrl).pathname
+const languageSwitchUrl = `/language/${es ? "en" : "es"}?redirect=${encodeURIComponent(switchPath)}`
+const imagePath = new URL(canonicalUrl).pathname
+const imageUrl = new URL(
+  noindex || import.meta.env.DEV
+    ? `/og-${locale}.jpg`
+    : `/og${imagePath === "/" || imagePath === "/es" ? localePrefix + "/home" : imagePath}.png`,
+  siteUrl,
+)
+const imageAlt = title
 ---
 
 <!doctype html>
@@ -44,22 +46,24 @@ const imageAlt =
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preload" href="/fonts/geist-pixel/GeistPixel-Square.latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/geist-mono/GeistMono%5Bwght%5D.latin.woff2" as="font" type="font/woff2" crossorigin />
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="author" content="midu.dev" />
     <meta name="generator" content={Astro.generator} />
     <meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"} />
-    <meta name="googlebot" content={noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"} />
-    <link rel="canonical" href={canonicalUrl} />
-    {englishUrl && <link rel="alternate" hreflang="en" href={englishUrl} />}
-    {spanishUrl && <link rel="alternate" hreflang="es" href={spanishUrl} />}
-    {englishUrl && <link rel="alternate" hreflang="x-default" href={englishUrl} />}
+    {!noindex && <>
+      <link rel="canonical" href={canonicalUrl} />
+      <link rel="alternate" hreflang="en" href={englishUrl} />
+      <link rel="alternate" hreflang="es" href={spanishUrl} />
+      <link rel="alternate" hreflang="x-default" href={englishUrl} />
+    </>}
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <slot name="head" />
     <meta name="theme-color" content="#090a0c" />
     <meta property="og:type" content={type} />
     <meta property="og:site_name" content="it's free*" />
@@ -67,7 +71,7 @@ const imageAlt =
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={imageUrl} />
-    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:type" content={imageUrl.pathname.endsWith(".png") ? "image/png" : "image/jpeg"} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={imageAlt} />
@@ -80,6 +84,7 @@ const imageAlt =
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={imageUrl} />
     <meta name="twitter:image:alt" content={imageAlt} />
+    <noscript><style is:inline>#theme-toggle,.search-panel,.access-filters,#history-back{display:none}</style></noscript>
     <script is:inline>
       try {
         const savedTheme = localStorage.getItem("itsfree-theme")
@@ -88,59 +93,57 @@ const imageAlt =
         }
       } catch {}
     </script>
-    <ClientRouter fallback="animate" />
   </head>
   <body>
-    <slot />
-    <script>
-      let categoryNavigationPending = false
+    <a class="skip-link" href="#main">{es ? "Saltar al contenido" : "Skip to content"}</a>
+    <div class:list={["site-shell", shellClass]}>
+      <header class="topbar">
+        <a class="brand" href={localePrefix || "/"} aria-label={es ? "Inicio de it's free" : "it's free home"}>
+          <LogoMark />
+          <span class="brand-name">it's free<span>*</span></span>
+        </a>
 
+        <nav class="topbar-nav" aria-label={es ? "Navegación principal" : "Primary navigation"}>
+          <slot name="navigation" />
+        </nav>
+
+        <div class="topbar-actions">
+          <button class="icon-button" id="theme-toggle" type="button" aria-label={es ? "Usar tema claro" : "Use light theme"}>
+            <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"></path></svg>
+            <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 15.5A8.4 8.4 0 0 1 8.5 3.6 8.4 8.4 0 1 0 20.4 15.5Z"></path></svg>
+          </button>
+          <a class="language-button" href={languageSwitchUrl} lang={locale === "es" ? "en" : "es"} rel="nofollow" aria-label={es ? "EN, switch to English" : "ES, cambiar a español"}>{locale === "es" ? "EN" : "ES"}</a>
+        </div>
+      </header>
+
+      <slot />
+    </div>
+    {structuredData && <script is:inline type="application/ld+json" set:html={serializeSchema(structuredData)} />}
+    <script>
+      const root = document.documentElement
+      const toggle = document.querySelector<HTMLButtonElement>("#theme-toggle")!
+      const spanish = root.lang === "es"
       const syncThemeToggle = () => {
-        const toggle = document.querySelector<HTMLElement>("#theme-toggle")
-        if (!toggle) return
-        toggle.setAttribute("aria-label", document.documentElement.dataset.theme === "light" ? "Use dark theme" : "Use light theme")
+        const light = root.dataset.theme === "light"
+        toggle.setAttribute("aria-label", spanish
+          ? light ? "Usar tema oscuro" : "Usar tema claro"
+          : light ? "Use dark theme" : "Use light theme")
       }
 
-      document.addEventListener("click", (event) => {
-        const target = event.target
-        if (!(target instanceof Element)) return
-
-        if (target.closest("[data-category-navigation]") && event instanceof MouseEvent && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
-          categoryNavigationPending = true
-          return
-        }
-
-        if (!target.closest("#theme-toggle")) return
-
-        const root = document.documentElement
-        const nextTheme = root.dataset.theme === "light" ? "dark" : "light"
-        root.dataset.theme = nextTheme
-        try { localStorage.setItem("itsfree-theme", nextTheme) } catch {}
+      toggle.addEventListener("click", () => {
+        const theme = root.dataset.theme === "light" ? "dark" : "light"
+        root.dataset.theme = theme
+        try { localStorage.setItem("itsfree-theme", theme) } catch {}
         syncThemeToggle()
       })
-
-      document.addEventListener("astro:before-swap", (event) => {
-        const theme = document.documentElement.dataset.theme
-        if (theme) event.newDocument.documentElement.dataset.theme = theme
+      window.addEventListener("pageshow", ({ persisted }) => {
+        if (!persisted) return
+        try {
+          const saved = localStorage.getItem("itsfree-theme")
+          if (saved === "dark" || saved === "light") root.dataset.theme = saved
+        } catch {}
+        syncThemeToggle()
       })
-
-      document.addEventListener("astro:after-swap", () => {
-        if (!categoryNavigationPending) return
-
-        const directory = document.querySelector<HTMLElement>("#directory")
-        if (directory) {
-          const root = document.documentElement
-          const previousScrollBehavior = root.style.scrollBehavior
-          const headerHeight = document.querySelector<HTMLElement>(".topbar")?.offsetHeight ?? 0
-          root.style.scrollBehavior = "auto"
-          window.scrollTo(0, window.scrollY + directory.getBoundingClientRect().top - headerHeight)
-          root.style.scrollBehavior = previousScrollBehavior
-        }
-
-        categoryNavigationPending = false
-      })
-
-      document.addEventListener("astro:page-load", syncThemeToggle)
       syncThemeToggle()
     </script>
   </body>

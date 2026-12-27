@@ -9,18 +9,10 @@ interface LocalizedGuide {
   caveat: Record<Locale, string>
 }
 
-export interface ResourceDetail {
-  longDescription: Record<Locale, string[]>
-  idealFor: Record<Locale, string>
-  useCases: Record<Locale, string[]>
-  exampleTitle: Record<Locale, string>
-  exampleSteps: Record<Locale, string[]>
-  caveats: Record<Locale, string[]>
-}
-
-const categoryGuides: Record<string, LocalizedGuide> = {
+export const categoryGuides: Record<string, LocalizedGuide & { title: Record<Locale, string> }> = {
   hosting: {
-    overview: { en: "It removes infrastructure work from the path between a repository and a public URL, making it easier to test ideas, share previews and ship small products.", es: "Elimina trabajo de infraestructura entre un repositorio y una URL pública, facilitando probar ideas, compartir previews y lanzar productos pequeños." },
+    title: { en: "Free web hosting and deployment", es: "Hosting y despliegue web gratis" },
+    overview: { en: "Compare free hosting for static sites, APIs and containers. Check monthly bandwidth, build limits and whether you can use a plan for commercial projects.", es: "Compara hosting gratuito para webs estáticas, APIs y contenedores. Revisa el tráfico mensual, los límites de compilación y el uso comercial." },
     idealFor: { en: "Frontend projects, APIs, demos and small production services", es: "Proyectos frontend, APIs, demos y pequeños servicios en producción" },
     useCases: { en: ["Publish a portfolio or documentation site with a custom domain.", "Create a preview environment for every pull request.", "Launch an MVP without maintaining deployment servers."], es: ["Publicar un portfolio o documentación con dominio propio.", "Crear un entorno de preview por cada pull request.", "Lanzar un MVP sin mantener servidores de despliegue."] },
     exampleTitle: { en: "Ship a weekend project", es: "Publica un proyecto de fin de semana" },
@@ -28,7 +20,8 @@ const categoryGuides: Record<string, LocalizedGuide> = {
     caveat: { en: "Check sleep policies, commercial-use restrictions, bandwidth and what happens when the allowance runs out.", es: "Comprueba políticas de suspensión, restricciones de uso comercial, ancho de banda y qué ocurre al agotar la cuota." },
   },
   data: {
-    overview: { en: "It provides managed data infrastructure so an application can persist, query and synchronize information without operating a database cluster from scratch.", es: "Proporciona infraestructura de datos gestionada para persistir, consultar y sincronizar información sin operar un clúster desde cero." },
+    title: { en: "Free databases and backend services", es: "Bases de datos y servicios de backend gratis" },
+    overview: { en: "Find a free PostgreSQL, SQLite, Redis or vector database for your app. Compare storage, compute time, data transfer and inactivity limits.", es: "Elige una base de datos gratuita para tu app. Compara almacenamiento, cómputo, transferencia e inactividad en PostgreSQL, SQLite, Redis y bases vectoriales." },
     idealFor: { en: "Prototypes, application backends and workloads that need managed persistence", es: "Prototipos, backends y cargas que necesitan persistencia gestionada" },
     useCases: { en: ["Back a SaaS prototype with persistent application data.", "Create an isolated database for previews and automated tests.", "Validate a data model before committing to production infrastructure."], es: ["Dar persistencia a un prototipo SaaS.", "Crear una base aislada para previews y pruebas automáticas.", "Validar un modelo de datos antes de elegir infraestructura de producción."] },
     exampleTitle: { en: "Build the backend for a small app", es: "Construye el backend de una app pequeña" },
@@ -36,7 +29,8 @@ const categoryGuides: Record<string, LocalizedGuide> = {
     caveat: { en: "Measure storage, compute, read/write quotas, backups and inactivity policies separately; they rarely share the same limit.", es: "Mide por separado storage, cómputo, lecturas/escrituras, backups e inactividad; rara vez comparten el mismo límite." },
   },
   ai: {
-    overview: { en: "It helps teams build, evaluate or operate AI features without first creating the entire model, tracing and experimentation stack themselves.", es: "Ayuda a crear, evaluar u operar funciones de IA sin construir primero todo el stack de modelos, trazas y experimentación." },
+    title: { en: "Free AI tools and model APIs", es: "Herramientas y APIs de IA gratis" },
+    overview: { en: "Explore AI models, inference APIs and tools for evaluating LLMs. Compare free credits, rate limits and which services need a separate model provider.", es: "Explora modelos de IA, APIs de inferencia y herramientas para evaluar LLM. Compara créditos, límites de peticiones y costes del proveedor del modelo." },
     idealFor: { en: "LLM prototypes, model experiments, evaluations and AI observability", es: "Prototipos con LLM, experimentos, evaluaciones y observabilidad de IA" },
     useCases: { en: ["Compare prompts or models against a small evaluation set.", "Add an AI feature to a prototype while keeping usage measurable.", "Trace failures, latency and cost before a wider release."], es: ["Comparar prompts o modelos con un pequeño set de evaluación.", "Añadir IA a un prototipo manteniendo el uso medible.", "Trazar fallos, latencia y coste antes de un lanzamiento mayor."] },
     exampleTitle: { en: "Prototype an AI assistant", es: "Prototipa un asistente de IA" },
@@ -44,7 +38,8 @@ const categoryGuides: Record<string, LocalizedGuide> = {
     caveat: { en: "Platform access may be free while model inference is billed by a separate provider. Treat both quotas independently.", es: "La plataforma puede ser gratis mientras la inferencia se factura en otro proveedor. Trata ambas cuotas por separado." },
   },
   auth: {
-    overview: { en: "It replaces sensitive identity plumbing with maintained authentication flows, SDKs and user-management primitives.", es: "Sustituye la infraestructura sensible de identidad por flujos, SDKs y gestión de usuarios mantenidos." },
+    title: { en: "Free authentication services", es: "Servicios de autenticación gratis" },
+    overview: { en: "Compare free sign-in and user management services for your app. Check monthly active users, organization limits and multi-factor authentication.", es: "Compara servicios de inicio de sesión y gestión de usuarios. Revisa los límites de usuarios activos al mes, organizaciones y autenticación multifactor." },
     idealFor: { en: "SaaS authentication, user management and organization-aware applications", es: "Autenticación SaaS, gestión de usuarios y aplicaciones con organizaciones" },
     useCases: { en: ["Add email, social or passwordless sign-in to an MVP.", "Model teams and organizations in a multi-tenant product.", "Protect an internal dashboard without building identity infrastructure."], es: ["Añadir login por email, social o passwordless a un MVP.", "Modelar equipos y organizaciones en un producto multi-tenant.", "Proteger un dashboard interno sin construir infraestructura de identidad."] },
     exampleTitle: { en: "Add production-shaped login", es: "Añade un login preparado para crecer" },
@@ -52,7 +47,8 @@ const categoryGuides: Record<string, LocalizedGuide> = {
     caveat: { en: "Compare monthly active user definitions, organization limits, MFA and the price jump after the free allowance.", es: "Compara cómo se calculan los usuarios activos, límites de organizaciones, MFA y el salto de precio tras la cuota." },
   },
   email: {
-    overview: { en: "It handles delivery, forms or contact workflows that otherwise require a mail server, reputation management and anti-spam infrastructure.", es: "Resuelve envíos, formularios o contactos que de otro modo requieren servidor de correo, reputación e infraestructura antispam." },
+    title: { en: "Free email APIs and form backends", es: "APIs de correo y formularios gratis" },
+    overview: { en: "Send transactional emails, collect form submissions or start a newsletter. Compare free daily sends, monthly submissions and subscriber limits.", es: "Envía correos transaccionales, recibe formularios o crea una newsletter. Compara los límites gratuitos de envíos diarios, respuestas mensuales y suscriptores." },
     idealFor: { en: "Transactional messages, contact forms, onboarding and small newsletters", es: "Mensajes transaccionales, formularios, onboarding y newsletters pequeñas" },
     useCases: { en: ["Send verification, password-reset or receipt emails.", "Receive contact-form submissions from a static site.", "Test templates and delivery before a production launch."], es: ["Enviar emails de verificación, recuperación o recibos.", "Recibir formularios desde una web estática.", "Probar plantillas y entregabilidad antes de producción."] },
     exampleTitle: { en: "Create a reliable onboarding email", es: "Crea un email de onboarding fiable" },
@@ -60,7 +56,8 @@ const categoryGuides: Record<string, LocalizedGuide> = {
     caveat: { en: "Daily caps, monthly caps, contact limits and test-email quotas are different things. Domain verification is usually required.", es: "Los límites diarios, mensuales, de contactos y de pruebas son distintos. Normalmente hay que verificar el dominio." },
   },
   observability: {
-    overview: { en: "It makes failures and performance visible through checks, logs, traces, errors or incident workflows before users become the monitoring system.", es: "Hace visibles fallos y rendimiento mediante checks, logs, trazas, errores o incidentes antes de que los usuarios sean el sistema de monitorización." },
+    title: { en: "Free uptime and error monitoring", es: "Monitorización de webs y errores gratis" },
+    overview: { en: "Monitor uptime, track errors and inspect logs. Compare free checks, alert intervals and retention periods, and see which plans are trials.", es: "Vigila la disponibilidad de tu web, detecta errores y analiza registros. Compara alertas, frecuencia de comprobación, retención y pruebas temporales." },
     idealFor: { en: "Small production apps, scheduled jobs, APIs and incident awareness", es: "Apps pequeñas en producción, tareas programadas, APIs y gestión de incidentes" },
     useCases: { en: ["Receive an alert when an API or website stops responding.", "Investigate an error with enough context to reproduce it.", "Publish a status page during an incident."], es: ["Recibir una alerta cuando una API o web deja de responder.", "Investigar un error con contexto suficiente para reproducirlo.", "Publicar una página de estado durante un incidente."] },
     exampleTitle: { en: "Cover the first production signals", es: "Cubre las primeras señales de producción" },
@@ -68,7 +65,8 @@ const categoryGuides: Record<string, LocalizedGuide> = {
     caveat: { en: "Retention and ingest are often more restrictive than dashboard count. Sample aggressively before sending high-volume telemetry.", es: "La retención y la ingesta suelen limitar más que los dashboards. Muestrea antes de enviar telemetría de gran volumen." },
   },
   ci: {
-    overview: { en: "It automates repeatable checks around code changes, turning tests, builds, releases and dependency maintenance into reviewable workflows.", es: "Automatiza comprobaciones repetibles alrededor del código y convierte tests, builds, releases y dependencias en workflows revisables." },
+    title: { en: "Free CI/CD and code review tools", es: "CI/CD y revisión de código gratis" },
+    overview: { en: "Automate builds, tests and pull request reviews. Compare free runner minutes, repository limits and features available to open source projects.", es: "Automatiza compilaciones, pruebas y revisiones de código. Compara minutos de ejecución, límites de repositorios y ventajas para proyectos de código abierto." },
     idealFor: { en: "Automated tests, builds, releases and repository hygiene", es: "Tests automáticos, builds, releases y mantenimiento de repositorios" },
     useCases: { en: ["Run tests and type checks on every pull request.", "Build and publish a release after merging a tag.", "Detect dependency or security regressions automatically."], es: ["Ejecutar tests y tipos en cada pull request.", "Construir y publicar una release al crear una etiqueta.", "Detectar regresiones de dependencias o seguridad automáticamente."] },
     exampleTitle: { en: "Protect a small repository", es: "Protege un repositorio pequeño" },
@@ -76,7 +74,8 @@ const categoryGuides: Record<string, LocalizedGuide> = {
     caveat: { en: "Public and private repositories often receive different quotas. Self-hosted runners also move security and compute costs to you.", es: "Los repos públicos y privados suelen tener cuotas distintas. Los runners propios trasladan seguridad y cómputo a tu infraestructura." },
   },
   analytics: {
-    overview: { en: "It turns product or website activity into evidence about acquisition, behavior, friction and retention.", es: "Convierte la actividad de producto o web en evidencia sobre adquisición, comportamiento, fricción y retención." },
+    title: { en: "Free web and product analytics", es: "Analítica web y de producto gratis" },
+    overview: { en: "Compare free website analytics, conversion funnels and session replay tools. Find out how visits, events and recordings count toward each quota.", es: "Compara herramientas de analítica web, embudos de conversión y grabaciones de sesiones. Consulta los límites de visitas, eventos y reproducciones." },
     idealFor: { en: "Product decisions, funnels, website behavior and early growth analysis", es: "Decisiones de producto, funnels, comportamiento web y análisis de crecimiento" },
     useCases: { en: ["Measure the activation path from visit to first value.", "Find where users abandon an important flow.", "Compare retention or conversion after a product change."], es: ["Medir la activación desde la visita hasta el primer valor.", "Encontrar dónde abandonan los usuarios un flujo importante.", "Comparar retención o conversión tras un cambio de producto."] },
     exampleTitle: { en: "Instrument one useful funnel", es: "Instrumenta un funnel útil" },
@@ -84,7 +83,8 @@ const categoryGuides: Record<string, LocalizedGuide> = {
     caveat: { en: "Events, sessions, users and recordings may have separate quotas. Review consent, retention and data location before production use.", es: "Eventos, sesiones, usuarios y grabaciones pueden tener cuotas distintas. Revisa consentimiento, retención y ubicación de datos." },
   },
   api: {
-    overview: { en: "It shortens integration and prototyping work by exposing a focused API, automation layer or development client.", es: "Reduce trabajo de integración y prototipado mediante una API especializada, automatización o cliente de desarrollo." },
+    title: { en: "Free APIs and automation tools", es: "APIs y herramientas de automatización gratis" },
+    overview: { en: "Find public APIs, mock data, webhook tools and workflow automation. Compare request limits and filter for APIs you can try without an account.", es: "Encuentra APIs públicas, datos de prueba, webhooks y herramientas para automatizar tareas. Compara cuotas y filtra las APIs que puedes probar sin registro." },
     idealFor: { en: "API prototypes, integrations, testing and workflow automation", es: "Prototipos de API, integraciones, pruebas y automatización" },
     useCases: { en: ["Replace an unfinished backend with predictable test data.", "Validate an integration before paying for production volume.", "Automate a repetitive workflow between two services."], es: ["Sustituir un backend incompleto por datos de prueba predecibles.", "Validar una integración antes de pagar volumen de producción.", "Automatizar un flujo repetitivo entre dos servicios."] },
     exampleTitle: { en: "Validate an integration quickly", es: "Valida una integración rápidamente" },
@@ -92,7 +92,8 @@ const categoryGuides: Record<string, LocalizedGuide> = {
     caveat: { en: "A free request count says little about latency, allowed use, data freshness or production rights. Read the API terms as well as pricing.", es: "La cuota de peticiones no explica latencia, usos permitidos, frescura o derechos de producción. Lee términos y precios." },
   },
   design: {
-    overview: { en: "It helps turn an idea into visual assets, interfaces or diagrams that can be reviewed before implementation.", es: "Ayuda a convertir una idea en recursos visuales, interfaces o diagramas revisables antes de implementar." },
+    title: { en: "Free UI design and prototyping tools", es: "Diseño de interfaces y prototipos gratis" },
+    overview: { en: "Choose a free tool for wireframes, diagrams or interactive prototypes. Compare file limits, team sizes, export options and design licenses.", es: "Elige una herramienta gratuita para bocetos, diagramas o prototipos interactivos. Compara límites de archivos, equipos, exportación y licencias." },
     idealFor: { en: "Interface design, visual communication, prototypes and developer handoff", es: "Diseño de interfaces, comunicación visual, prototipos y handoff" },
     useCases: { en: ["Prototype a product flow before writing frontend code.", "Create diagrams or assets for documentation and launch pages.", "Share a visual direction with collaborators and collect feedback."], es: ["Prototipar un flujo antes de escribir frontend.", "Crear diagramas o recursos para documentación y lanzamientos.", "Compartir una dirección visual y recoger feedback."] },
     exampleTitle: { en: "Turn a rough idea into a testable flow", es: "Convierte una idea en un flujo comprobable" },
@@ -100,7 +101,8 @@ const categoryGuides: Record<string, LocalizedGuide> = {
     caveat: { en: "Check collaborative file limits, export formats, asset licenses and whether developer handoff is included.", es: "Comprueba límites de archivos compartidos, exportaciones, licencias y si el handoff está incluido." },
   },
   security: {
-    overview: { en: "It adds a focused security check that is easy to automate early, when remediation is still inexpensive.", es: "Añade una comprobación de seguridad fácil de automatizar pronto, cuando corregir todavía es barato." },
+    title: { en: "Free developer security tools", es: "Seguridad gratis para desarrolladores" },
+    overview: { en: "Check dependencies, exposed credentials and website settings. Compare free scans and repository limits for individual developers and small teams.", es: "Revisa dependencias, credenciales expuestas y configuración web. Compara las cuotas de análisis y los límites de repositorios para tu equipo." },
     idealFor: { en: "Repository hygiene, web hardening and early security feedback", es: "Higiene de repositorios, hardening web y feedback de seguridad temprano" },
     useCases: { en: ["Catch an exposed credential before or shortly after a push.", "Audit a public site for common security weaknesses.", "Add dependency or breach intelligence to a development workflow."], es: ["Detectar una credencial expuesta antes o después de un push.", "Auditar una web pública frente a debilidades comunes.", "Añadir inteligencia de dependencias o filtraciones al workflow."] },
     exampleTitle: { en: "Add a lightweight security baseline", es: "Añade una base de seguridad ligera" },
@@ -108,7 +110,8 @@ const categoryGuides: Record<string, LocalizedGuide> = {
     caveat: { en: "A clean scan is not a security guarantee. Confirm private-repository support, history depth and incident retention.", es: "Un escaneo limpio no garantiza seguridad. Confirma soporte de repos privados, profundidad del historial y retención." },
   },
   collaboration: {
-    overview: { en: "It creates a shared place for decisions, tasks or conversation so small teams can coordinate without building their own workflow system.", es: "Crea un espacio compartido para decisiones, tareas o conversaciones y evita que equipos pequeños inventen su propio sistema." },
+    title: { en: "Free team collaboration tools", es: "Herramientas de colaboración gratis" },
+    overview: { en: "Plan projects, organize docs and chat with your team. Compare member limits, message history, file storage and guest access across free plans.", es: "Organiza proyectos, documentos y conversaciones de equipo. Compara miembros, historial de mensajes, almacenamiento y acceso de invitados en los planes gratuitos." },
     idealFor: { en: "Small teams, open-source communities, planning and asynchronous work", es: "Equipos pequeños, comunidades open source, planificación y trabajo asíncrono" },
     useCases: { en: ["Plan a small product and keep ownership visible.", "Document decisions next to the work they affect.", "Coordinate a community or remote team asynchronously."], es: ["Planificar un producto pequeño manteniendo ownership visible.", "Documentar decisiones junto al trabajo afectado.", "Coordinar una comunidad o equipo remoto de forma asíncrona."] },
     exampleTitle: { en: "Create a lightweight team operating system", es: "Crea un sistema de trabajo ligero" },
@@ -116,7 +119,8 @@ const categoryGuides: Record<string, LocalizedGuide> = {
     caveat: { en: "History, guest access, automations, uploads and integrations usually hit limits before basic task count.", es: "Historial, invitados, automatizaciones, subidas e integraciones suelen agotarse antes que las tareas." },
   },
   cms: {
-    overview: { en: "It separates structured content from presentation, giving editors a maintained workspace while developers keep control of the frontend.", es: "Separa contenido estructurado y presentación, dando un workspace a editores mientras desarrollo controla el frontend." },
+    title: { en: "Free headless CMS platforms", es: "Plataformas de CMS headless gratis" },
+    overview: { en: "Choose a headless CMS for a blog, docs site or app. Compare free API requests, content records, editor seats and media bandwidth.", es: "Elige un CMS headless para un blog, una web de documentación o una app. Compara peticiones a la API, registros, editores y tráfico multimedia." },
     idealFor: { en: "Marketing sites, documentation, editorial projects and structured content APIs", es: "Webs de marketing, documentación, proyectos editoriales y APIs de contenido" },
     useCases: { en: ["Let non-developers update a marketing site safely.", "Deliver the same structured content to web and mobile clients.", "Preview editorial changes before publishing them."], es: ["Permitir que personas no técnicas actualicen una web con seguridad.", "Entregar el mismo contenido a clientes web y móviles.", "Previsualizar cambios editoriales antes de publicarlos."] },
     exampleTitle: { en: "Build an editable launch site", es: "Construye una web de lanzamiento editable" },
@@ -124,7 +128,8 @@ const categoryGuides: Record<string, LocalizedGuide> = {
     caveat: { en: "API calls, asset traffic, locales, roles and record counts are separate limits. Migration quality matters as much as editing quality.", es: "Llamadas API, tráfico de assets, idiomas, roles y registros tienen límites separados. La migración importa tanto como el editor." },
   },
   media: {
-    overview: { en: "It moves uploads, transformations and delivery out of the application server, improving consistency and reducing bandwidth work.", es: "Saca subidas, transformaciones y entrega del servidor de la aplicación, mejorando consistencia y reduciendo trabajo de ancho de banda." },
+    title: { en: "Free cloud storage and image APIs", es: "Almacenamiento y APIs de imágenes gratis" },
+    overview: { en: "Upload files, optimize images and deliver video through a CDN. Compare storage, bandwidth, transformations and file size limits on free plans.", es: "Sube archivos, optimiza imágenes y distribuye vídeo con una CDN. Compara almacenamiento, tráfico, transformaciones y tamaño máximo de archivo." },
     idealFor: { en: "Responsive images, user uploads, media-heavy sites and asset pipelines", es: "Imágenes responsive, subidas de usuarios, webs multimedia y pipelines de assets" },
     useCases: { en: ["Generate responsive formats and sizes from one source image.", "Accept user uploads without proxying files through the app server.", "Optimize a media-heavy landing page through a CDN."], es: ["Generar formatos y tamaños responsive desde una imagen.", "Aceptar subidas sin pasar archivos por el servidor de la app.", "Optimizar una landing con mucho contenido mediante CDN."] },
     exampleTitle: { en: "Create a production-shaped image pipeline", es: "Crea un pipeline de imagen preparado para producción" },
@@ -133,15 +138,14 @@ const categoryGuides: Record<string, LocalizedGuide> = {
   },
 }
 
-const accessCaveats: Record<Resource["accessRequirement"], Record<Locale, string>> = {
+export const accessCaveats: Record<Resource["accessRequirement"], Record<Locale, string>> = {
   "no-card": { en: "You can start without adding a credit card, reducing the risk of accidental overage charges.", es: "Puedes empezar sin añadir tarjeta, reduciendo el riesgo de cargos accidentales por exceso." },
   "no-signup": { en: "The useful free experience is available without creating an account; review privacy before sending sensitive data.", es: "La experiencia gratuita útil está disponible sin crear cuenta; revisa la privacidad antes de enviar datos sensibles." },
   "card-for-full-limits": { en: "A card is needed to unlock the complete free allowance. Set spending controls before sending real traffic.", es: "Hace falta tarjeta para desbloquear toda la cuota gratuita. Configura límites de gasto antes de enviar tráfico real." },
   "trial-only": { en: "This is a time-limited trial rather than a permanent free tier. Plan an exit or budget before relying on it.", es: "Es una prueba temporal, no una capa gratis permanente. Prepara una salida o presupuesto antes de depender del servicio." },
 }
 
-/** Optional per-resource guides that replace the generic category copy on detail pages. */
-const resourceGuides: Partial<Record<string, LocalizedGuide & { longDescription: Record<Locale, string[]> }>> = {
+export const resourceGuides: Partial<Record<string, LocalizedGuide & { longDescription: Record<Locale, string[]> }>> = {
   "Cloudflare Browser Run": {
     overview: {
       en: "It runs headless Chrome on Cloudflare's network so you can scrape, screenshot, crawl and extract page content without hosting browsers yourself.",
@@ -304,26 +308,4 @@ const resourceGuides: Partial<Record<string, LocalizedGuide & { longDescription:
       ],
     },
   },
-}
-
-export function buildResourceDetail(resource: Resource): ResourceDetail {
-  const guide = resourceGuides[resource.name] ?? categoryGuides[resource.category]
-  const topicsEn = resource.tags.slice(0, 3).join(", ")
-  const topicsEs = resource.tags.slice(0, 3).join(", ")
-  const custom = resourceGuides[resource.name]
-
-  return {
-    longDescription: custom?.longDescription ?? {
-      en: [resource.description.en, `${resource.name} is especially relevant for ${topicsEn}. ${guide.overview.en}`, `Its current free offer is concrete enough to test a real workflow: ${resource.freeTier.en}`],
-      es: [resource.description.es, `${resource.name} resulta especialmente útil para ${topicsEs}. ${guide.overview.es}`, `Su oferta gratuita actual permite probar un flujo real: ${resource.freeTier.es}`],
-    },
-    idealFor: guide.idealFor,
-    useCases: guide.useCases,
-    exampleTitle: guide.exampleTitle,
-    exampleSteps: guide.exampleSteps,
-    caveats: {
-      en: [accessCaveats[resource.accessRequirement].en, guide.caveat.en],
-      es: [accessCaveats[resource.accessRequirement].es, guide.caveat.es],
-    },
-  }
 }

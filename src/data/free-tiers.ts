@@ -9,6 +9,13 @@ export type AccessRequirement =
   | "card-for-full-limits"
   | "trial-only"
 
+export const accessLabels = {
+  "no-card": { en: "No card required", es: "Sin tarjeta" },
+  "no-signup": { en: "No sign-up", es: "Sin registro" },
+  "card-for-full-limits": { en: "Card for full limits", es: "Tarjeta para la cuota completa" },
+  "trial-only": { en: "Trial only", es: "Solo prueba" },
+} as const
+
 export const accessRequirements: Partial<Record<string, AccessRequirement>> = {
   "Deno Deploy": "card-for-full-limits",
   "Northflank": "card-for-full-limits",

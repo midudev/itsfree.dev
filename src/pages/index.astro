@@ -1,4 +1,8 @@
 ---
+import "../styles/directory.css"
+import { cleanFreeTier } from "../lib/seo"
+import { categoryGuides } from "../data/resource-details"
+import { accessLabels } from "../data/free-tiers"
 import Layout from "../layouts/Layout.astro"
 import LogoMark from "../components/LogoMark.astro"
 import CategoryIcon from "../components/CategoryIcon.astro"
@@ -14,10 +18,6 @@ const t = <T,>(copy: { en: T; es: T }) => copy[locale]
 const localePrefix = locale === "es" ? "/es" : ""
 const selectedCategory = categoryId ? categories.find((category) => category.id === categoryId) : undefined
 const pagePath = selectedCategory ? `${localePrefix}/categories/${selectedCategory.id}` : (localePrefix || "/")
-const alternateUrl = selectedCategory
-  ? `${locale === "es" ? "" : "/es"}/categories/${selectedCategory.id}`
-  : locale === "es" ? "/" : "/es"
-const languageSwitchUrl = `/language/${locale === "es" ? "en" : "es"}?redirect=${encodeURIComponent(alternateUrl)}`
 
 const pageResources = selectedCategory ? resources.filter((resource) => resource.category === selectedCategory.id) : resources
 const totalResources = pageResources.length
@@ -38,36 +38,26 @@ const reviewedDate = new Intl.DateTimeFormat(locale, {
 }).format(new Date(`${sourceReviewedAt}T12:00:00Z`))
 
 const categoryMap = new Map(categories.map((category) => [category.id, category]))
-const accessLabels = {
-  "no-card": { en: "No card required", es: "Sin tarjeta" },
-  "no-signup": { en: "No sign-up", es: "Sin registro" },
-  "card-for-full-limits": { en: "Card for full limits", es: "Tarjeta para la cuota completa" },
-  "trial-only": { en: "Trial only", es: "Solo prueba" },
-} as const
-const cleanFreeTierPrefix = (copy: string, locale: "en" | "es") => locale === "es"
-  ? copy.replace(/^Gratis(?: para siempre)?:\s*/i, "")
-  : copy.replace(/^Free(?: forever)?:\s*/i, "")
 const categoryCounts = new Map(
   categories.map((category) => [
     category.id,
     resources.filter((resource) => resource.category === category.id).length,
   ]),
 )
-const siteUrl = "https://itsfree.dev"
-const homeDescription = selectedCategory ? t({
-  en: `A curated selection of genuinely useful free ${selectedCategory.name.en.toLowerCase()} tools and services for developers.`,
-  es: `Una selección curada de herramientas y servicios gratis de ${selectedCategory.name.es.toLowerCase()} realmente útiles para developers.`,
-}) : t({
-  en: "A curated directory of genuinely useful free developer tools, APIs, hosting, databases, AI models and more.",
-  es: "Un directorio seleccionado de herramientas gratuitas realmente útiles para developers: APIs, hosting, bases de datos, modelos de IA y más.",
+const siteUrl = Astro.site!.origin
+const pageUrl = siteUrl + (pagePath === "/" ? "" : pagePath)
+const guide = selectedCategory && categoryGuides[selectedCategory.id]
+const homeDescription = guide?.overview[locale] ?? t({
+  en: `Compare ${totalResources} developer tools in ${categories.length} categories, from hosting to AI APIs. Check free plan limits and filter for tools that need no card or account.`,
+  es: `Compara ${totalResources} herramientas para desarrolladores en ${categories.length} categorías, desde hosting hasta APIs de IA. Consulta límites y filtra por tarjeta o registro.`,
 })
-const pageTitle = selectedCategory
-  ? t({ en: `Best free ${selectedCategory.name.en} tools for developers`, es: `Mejores herramientas gratis de ${selectedCategory.name.es} para developers` })
-  : t({ en: "it's free* — Free tools for developers", es: "it's free* — Herramientas gratis para developers" })
+const pageTitle = guide
+  ? `${guide.title[locale]} | it's free*`
+  : t({ en: "Free developer tools and API limits | it's free*", es: "Herramientas gratis para desarrolladores | it's free*" })
 const faqEntries = [
   {
     question: { en: "Are all these tools completely free?", es: "¿Todas estas herramientas son completamente gratis?" },
-    answer: { en: "Every product listed offers a useful free tier, but it may include usage, storage or team limits. It is not the same as an unlimited free product.", es: "Todos los productos ofrecen una capa gratuita útil, aunque puede tener límites de uso, almacenamiento o equipo. No significa que sean productos gratuitos sin límites." },
+    answer: { en: "Free plans can limit usage, storage or team size. We label time-limited offers “Trial only” so you can tell them apart from ongoing free plans.", es: "Los planes gratuitos pueden limitar el uso, el almacenamiento o el tamaño del equipo. Las ofertas temporales llevan la etiqueta «Solo prueba» para que puedas distinguirlas." },
   },
   {
     question: { en: "How do you choose what gets listed?", es: "¿Cómo elegís qué aparece en el listado?" },
@@ -95,20 +85,16 @@ const homeStructuredData = {
       name: "it's free*",
       alternateName: "itsfree.dev",
       url: siteUrl,
-      description: t({
-        en: "A curated directory of genuinely useful free developer tools, APIs, hosting, databases, AI models and more.",
-        es: "Un directorio seleccionado de herramientas gratuitas realmente útiles para developers: APIs, hosting, bases de datos, modelos de IA y más.",
-      }),
+      description: guide ? undefined : homeDescription,
       inLanguage: ["en", "es"],
       publisher: { "@type": "Organization", name: "midu.dev", url: "https://midu.dev" },
     },
     {
       "@type": "CollectionPage",
       "@id": `${siteUrl}${pagePath}#directory`,
-      url: `${siteUrl}${pagePath}`,
+      url: pageUrl,
       name: pageTitle,
       description: homeDescription,
-      dateModified: sourceReviewedAt,
       inLanguage: locale,
       isPartOf: { "@id": `${siteUrl}/#website` },
       mainEntity: {
@@ -125,7 +111,7 @@ const homeStructuredData = {
     ...(selectedCategory ? [{
       "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: t({ en: "Directory", es: "Directorio" }), item: `${siteUrl}${localePrefix || "/"}` },
+        { "@type": "ListItem", position: 1, name: t({ en: "Directory", es: "Directorio" }), item: siteUrl + localePrefix },
         { "@type": "ListItem", position: 2, name: selectedCategory.name[locale], item: `${siteUrl}${pagePath}` },
       ],
     }] : [{
@@ -146,314 +132,194 @@ const homeStructuredData = {
   description={homeDescription}
   locale={locale}
   canonical={pagePath}
-  alternate={alternateUrl}
+  structuredData={homeStructuredData}
 >
-  <div class="site-shell">
-    <header class="topbar" transition:name="site-header" transition:animate="none">
-      <a class="brand" href={localePrefix || "/"} aria-label="it's free home">
-        <LogoMark />
-        <span class="brand-name">it's free<span>*</span></span>
-      </a>
+  <Fragment slot="navigation">
+    <a href="#directory">{t({ en: "Explore", es: "Explorar" })}</a>
+    {guide ? <a href="#guide">{t({ en: "Guide", es: "Guía" })}</a> : <a href="#about">{t({ en: "About", es: "Sobre el proyecto" })}</a>}
+  </Fragment>
 
-      <nav class="topbar-nav" aria-label="Primary navigation">
-        <a href="#directory">{t({ en: "Explore", es: "Explorar" })}</a>
-        <a href="#about">{t({ en: "About", es: "Sobre el proyecto" })}</a>
-      </nav>
+  <main id="main">
+    <section class:list={["hero", { "category-hero": guide }]} aria-labelledby="hero-title">
+      <div class="hero-glow" aria-hidden="true"></div>
+      {guide && selectedCategory ? (
+        <>
+          <nav class="eyebrow" aria-label={t({ en: "Breadcrumb", es: "Ruta de navegación" })}>
+            <a href={localePrefix || "/"}>{t({ en: "Directory", es: "Directorio" })}</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{selectedCategory.name[locale]}</span>
+          </nav>
+          <h1 id="hero-title">{guide.title[locale]}</h1>
+          <p class="hero-copy">{homeDescription}</p>
+        </>
+      ) : (
+        <>
+          <h1 id="hero-title">
+            <span class="eyebrow"><span class="status-dot"></span>{t({ en: "Free developer tools", es: "Herramientas gratis para desarrolladores" })}</span>
+            <span>{t({ en: "Build more.", es: "Construye más." })}</span>{" "}
+            <span class="hero-accent">{t({ en: "Spend less.", es: "Gasta menos." })}</span>
+          </h1>
+          <p class="hero-copy">{t({ en: "Compare free plans for hosting, databases, AI and more. See the limits before you sign up.", es: "Compara planes gratuitos de hosting, bases de datos, IA y más. Consulta los límites antes de registrarte." })}</p>
+        </>
+      )}
 
-      <div class="topbar-actions">
-        <button class="icon-button" id="theme-toggle" type="button" aria-label="Use light theme">
-          <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"></path></svg>
-          <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 15.5A8.4 8.4 0 0 1 8.5 3.6 8.4 8.4 0 1 0 20.4 15.5Z"></path></svg>
-        </button>
-        <a class="language-button" href={languageSwitchUrl} lang={locale === "es" ? "en" : "es"} rel="nofollow" aria-label={t({ en: "ES, cambiar a español", es: "EN, switch to English" })}>{locale === "es" ? "EN" : "ES"}</a>
+      {!guide && <div class="hero-stats">
+        <div><strong>{totalResources}</strong><span>{t({ en: "resources", es: "recursos" })}</span></div>
+        <div><strong>{categories.length}</strong><span>{t({ en: "categories", es: "categorías" })}</span></div>
+        <div><strong>{featuredResources}</strong><span>{t({ en: "editor's picks", es: "recomendados" })}</span></div>
+        <div><strong><time datetime={sourceReviewedAt}>{reviewedDate}</time></strong><span>{t({ en: "last review", es: "última revisión" })}</span></div>
+      </div>}
+    </section>
+
+    <section class="directory" id="directory" aria-labelledby="directory-title">
+      <h2 class="sr-only" id="directory-title">{t({ en: "Find your next tool", es: "Encuentra tu próxima herramienta" })}</h2>
+      <div class="search-panel" role="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+        <input
+          id="search-input"
+          type="search"
+          enterkeyhint="search"
+          aria-keyshortcuts="/"
+          aria-controls="resource-grid"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder={t({ en: `Search ${totalResources} tools by name, use case or technology…`, es: `Busca entre ${totalResources} herramientas…` })}
+          aria-label={t({ en: "Search resources", es: "Buscar recursos" })}
+        />
+        <kbd aria-hidden="true">/</kbd>
       </div>
-    </header>
 
-    <main id="top">
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="hero-glow" aria-hidden="true"></div>
-        <p class="eyebrow"><span class="status-dot"></span><span>{t({ en: "The good part of the internet", es: "La parte buena de internet" })}</span></p>
-        <h1 id="hero-title">
-          <span>{selectedCategory ? t({ en: `Free ${selectedCategory.name.en}.`, es: `${selectedCategory.name.es} gratis.` }) : t({ en: "Build more.", es: "Construye más." })}</span>
-          <span class="hero-accent">{selectedCategory ? t({ en: "Worth using.", es: "Que vale la pena." }) : t({ en: "Spend less.", es: "Gasta menos." })}</span>
-        </h1>
-        <p class="hero-copy">{selectedCategory ? homeDescription : t({ en: "A carefully selected catalog of products with genuinely useful free tiers for developers, makers and small teams.", es: "Un catálogo cuidadosamente seleccionado de productos con capas gratuitas realmente útiles para developers, makers y pequeños equipos." })}</p>
-
-        <div class="hero-stats" aria-label="Directory statistics">
-          <div><strong>{totalResources}</strong><span>{t({ en: "resources", es: "recursos" })}</span></div>
-          <div><strong>{categories.length}</strong><span>{t({ en: "categories", es: "categorías" })}</span></div>
-          <div><strong>{featuredResources}</strong><span>{t({ en: "editor's picks", es: "recomendados" })}</span></div>
-          <div><strong>{reviewedDate}</strong><span>{t({ en: "last review", es: "última revisión" })}</span></div>
-        </div>
-      </section>
-
-      <section class="directory" id="directory" aria-labelledby="directory-title" transition:name="directory" transition:animate="fade">
-        <div class="directory-heading">
-          <div>
-            <p class="section-kicker">// DIRECTORY</p>
-            <h2 id="directory-title">{selectedCategory ? pageTitle : t({ en: "Find your next tool", es: "Encuentra tu próxima herramienta" })}</h2>
-          </div>
-          <p>{t({ en: "Search by product, use case or technology.", es: "Busca por producto, caso de uso o tecnología." })}</p>
-        </div>
-
-        <div class="search-panel">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
-          <input
-            id="search-input"
-            type="search"
-            autocomplete="off"
-            spellcheck="false"
-            placeholder={t({ en: `Search ${totalResources} free resources...`, es: `Busca entre ${totalResources} recursos gratis...` })}
-            aria-label={t({ en: "Search resources", es: "Buscar recursos" })}
-          />
-          <kbd>/</kbd>
-        </div>
-
-        <div class="mobile-categories" aria-label="Resource categories">
-          <a class:list={["mobile-category", { active: !selectedCategory }]} href={localePrefix || "/"} data-category-navigation>
-            <CategoryIcon name="layout-grid" size={14} />
-            <span>{t({ en: "All", es: "Todo" })}</span>
+      <div class="catalog-layout">
+        <nav class="category-sidebar" aria-label={t({ en: "Categories", es: "Categorías" })}>
+          <div class="category-label">{t({ en: "Browse by category", es: "Explora por categoría" })}</div>
+          <a class:list={["category-button", { active: !selectedCategory }]} href={`${localePrefix || "/"}#directory`} aria-current={!selectedCategory ? "page" : undefined}>
+            <span class="category-icon"><CategoryIcon name="layout-grid" /></span>
+            <span>{t({ en: "All resources", es: "Todos los recursos" })}</span>
+            <small>{resources.length}</small>
           </a>
           {categories.map((category) => (
-            <a class:list={["mobile-category", { active: selectedCategory?.id === category.id }]} href={`${localePrefix}/categories/${category.id}`} data-category-navigation>
-              <CategoryIcon name={category.icon} size={14} />
+            <a class:list={["category-button", { active: selectedCategory?.id === category.id }]} href={`${localePrefix}/categories/${category.id}#directory`} aria-current={selectedCategory?.id === category.id ? "page" : undefined}>
+              <span class="category-icon"><CategoryIcon name={category.icon} /></span>
               <span>{t({ en: category.name.en, es: category.name.es })}</span>
+              <small>{categoryCounts.get(category.id)}</small>
             </a>
           ))}
-        </div>
+        </nav>
 
-        <div class="catalog-layout">
-          <aside class="category-sidebar">
-            <div class="category-label">{t({ en: "Browse by category", es: "Explora por categoría" })}</div>
-            <a class:list={["category-button", { active: !selectedCategory }]} href={localePrefix || "/"} data-category-navigation>
-              <span class="category-icon"><CategoryIcon name="layout-grid" /></span>
-              <span>{t({ en: "All resources", es: "Todos los recursos" })}</span>
-              <small>{resources.length}</small>
-            </a>
-            {categories.map((category) => (
-              <a class:list={["category-button", { active: selectedCategory?.id === category.id }]} href={`${localePrefix}/categories/${category.id}`} data-category-navigation>
-                <span class="category-icon"><CategoryIcon name={category.icon} /></span>
-                <span>{t({ en: category.name.en, es: category.name.es })}</span>
-                <small>{categoryCounts.get(category.id)}</small>
-              </a>
-            ))}
-          </aside>
-
-          <div class="results-column">
-            <div class="results-toolbar">
-              <p><span id="results-count">{totalResources}</span> <span>{t({ en: "resources found", es: "recursos encontrados" })}</span></p>
-              <div class="access-filters" role="group" aria-label={t({ en: "Filter by access requirements", es: "Filtrar por requisitos de acceso" })}>
-                <button type="button" class="access-filter-pill is-active" data-access-filter="all" aria-pressed="true">{t({ en: "All", es: "Todos" })}</button>
-                <button type="button" class="access-filter-pill" data-access-filter="no-card" aria-pressed="false">{t({ en: "No card", es: "Sin tarjeta" })}</button>
-                <button type="button" class="access-filter-pill" data-access-filter="no-signup" aria-pressed="false">{t({ en: "No sign-up", es: "Sin registro" })}</button>
-              </div>
-            </div>
-
-            <div class="resource-grid" id="resource-grid">
-              {sortedResources.map((resource) => {
-                const category = categoryMap.get(resource.category)!
-                const accessLabel = accessLabels[resource.accessRequirement]
-                const freeTierEn = cleanFreeTierPrefix(resource.freeTier.en, "en")
-                const freeTierEs = cleanFreeTierPrefix(resource.freeTier.es, "es")
-                const initials = resource.name.split(/\s+/).map((word) => word[0]).join("").slice(0, 2).toUpperCase()
-                const faviconUrl = getResourceFaviconUrl(resource)
-                const freeTierCopy = locale === "es" ? freeTierEs : freeTierEn
-                const freeTierPrefix = resource.freeTier[locale].slice(0, resource.freeTier[locale].length - freeTierCopy.length)
-                const searchExtras = [...resource.tags, category.name[locale]].join(" ").toLowerCase()
-                return (
-                  <article class={`resource-card${resource.featured ? " is-featured" : ""}`} data-resource data-category={resource.category} data-access={resource.accessRequirement} data-name={resource.name} data-search={searchExtras} data-tier-prefix={freeTierPrefix || undefined}>
-                    {resource.featured && <span class="featured-corner" title="Editor's pick">✦</span>}
-                    <div class="card-topline">
-                      <span class="resource-logo" aria-hidden="true">
-                        <span class="resource-initials">{initials}</span>
-                        <img src={faviconUrl} alt="" width="28" height="28" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
-                      </span>
-                      <h3><a class="card-link" href={`${localePrefix}/tools/${resource.slug}`}>{resource.name}</a></h3>
-                      <a class="card-arrow card-external-link" href={resource.url} target="_blank" rel="noreferrer" aria-label={`Open ${resource.name} website`}>↗</a>
-                    </div>
-                    <div class="card-body">
-                      <p data-search-description>{t({ en: resource.description.en, es: resource.description.es })}</p>
-                      <div class="free-tier">
-                        <span
-                          class:list={{
-                            "is-trial": resource.accessRequirement === "trial-only",
-                            "is-card-required": resource.accessRequirement === "card-for-full-limits",
-                          }}
-                        >{t({ en: accessLabel.en, es: accessLabel.es })}</span>
-                        <p data-search-tier>{t({ en: freeTierEn, es: freeTierEs })}</p>
-                      </div>
-                    </div>
-                    <div class="card-footer">
-                      <div class="tags">{resource.tags.slice(0, 2).map((tag) => <span>{tag}</span>)}</div>
-                    </div>
-                  </article>
-                )
-              })}
-            </div>
-
-            <div class="empty-state" id="empty-state" hidden>
-              <span>Ø</span>
-              <h3>{t({ en: "Nothing found in this corner.", es: "No hay nada por este rincón." })}</h3>
-              <p>{t({ en: "Try another search or explore all categories.", es: "Prueba otra búsqueda o explora todas las categorías." })}</p>
-              <button id="reset-filters" type="button">{t({ en: "Reset filters", es: "Limpiar filtros" })}</button>
+        <div class="results-column">
+          <div class="results-toolbar">
+            <p role="status" aria-atomic="true"><span id="results-count">{totalResources}</span> <span id="results-label">{t({ en: "results", es: "resultados" })}</span></p>
+            <div class="access-filters" role="group" aria-label={t({ en: "Filter by access requirements", es: "Filtrar por requisitos de acceso" })}>
+              <button type="button" class="access-filter-pill" data-access-filter="all" aria-pressed="true">{t({ en: "All", es: "Todos" })}</button>
+              <button type="button" class="access-filter-pill" data-access-filter="no-card" aria-pressed="false">{t({ en: "No card", es: "Sin tarjeta" })}</button>
+              <button type="button" class="access-filter-pill" data-access-filter="no-signup" aria-pressed="false">{t({ en: "No sign-up", es: "Sin registro" })}</button>
             </div>
           </div>
-        </div>
-      </section>
 
-      <section class="about-strip" id="about">
-        <p class="section-kicker">// OPEN_WEB</p>
-        <div>
-          <h2>{t({ en: "Free should be easy to find.", es: "Lo gratis debería ser fácil de encontrar." })}</h2>
-          <p>{t({ en: "An independent bilingual directory built to make genuinely useful free tools easier to discover. We review every entry and keep the catalog focused on products developers can actually use.", es: "Un directorio bilingüe e independiente creado para descubrir herramientas gratuitas realmente útiles. Revisamos cada entrada y mantenemos el catálogo centrado en productos que un developer puede usar de verdad." })}</p>
-        </div>
-        <a href="#directory"><span>{t({ en: "Explore the catalog", es: "Explorar el catálogo" })}</span><span>↓</span></a>
-      </section>
+          <div class="resource-grid" id="resource-grid">
+            {sortedResources.map((resource) => {
+              const category = categoryMap.get(resource.category)!
+              const accessLabel = accessLabels[resource.accessRequirement]
+              const freeTier = cleanFreeTier(resource.freeTier[locale])
+              const prefix = resource.freeTier[locale].slice(0, -freeTier.length)
+              const searchExtras = [...resource.tags, category.name[locale], prefix].join(" ").trim()
+              return (
+                <article class={`resource-card${resource.featured ? " is-featured" : ""}`} data-access={resource.accessRequirement} data-search={searchExtras}>
+                  {resource.featured && <span class="featured-corner" title={t({ en: "Editor's pick", es: "Recomendado" })}>✦</span>}
+                  <div class="card-topline">
+                    <img src={getResourceFaviconUrl(resource)} alt="" width="28" height="28" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+                    <h3><a class="card-link" href={`${localePrefix}/tools/${resource.slug}`}>{resource.name}</a></h3>
+                    <a class="card-arrow" href={resource.url} target="_blank" rel="noreferrer" aria-label={t({ en: `Visit ${resource.name}`, es: `Visitar ${resource.name}` })}>↗</a>
+                  </div>
+                  <p>{resource.description[locale]}</p>
+                  <div class="free-tier">
+                    <span>{accessLabel[locale]}</span>
+                    <p>{freeTier}</p>
+                  </div>
+                  <div class="tags">{resource.tags.slice(0, 2).map((tag) => <span>{tag}</span>)}</div>
+                </article>
+              )
+            })}
+          </div>
 
-      <section class="faq-section" id="faq" aria-labelledby="faq-title">
-        <div class="faq-intro">
-          <p class="section-kicker">// FAQ</p>
-          <h2 id="faq-title">{t({ en: "Questions, answered.", es: "Preguntas, resueltas." })}</h2>
-          <p>{t({ en: "The small print, without making it small.", es: "La letra pequeña, sin hacerla pequeña." })}</p>
+          <div class="empty-state" id="empty-state" hidden>
+            <span>Ø</span>
+            <h3>{t({ en: "Nothing found in this corner.", es: "No hay nada por este rincón." })}</h3>
+            <p>{t({ en: "Try another search or explore all categories.", es: "Prueba otra búsqueda o explora todas las categorías." })}</p>
+            <button id="reset-filters" type="button">{t({ en: "Reset filters", es: "Limpiar filtros" })}</button>
+          </div>
         </div>
-
-        <div class="faq-list">
-          {faqEntries.map((entry, index) => (
-            <details open={index === 0}>
-              <summary><span>{entry.question}</span><span class="faq-toggle">＋</span></summary>
-              <p>{entry.answer}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-    </main>
-
-    <footer class="footer">
-      <a class="brand footer-brand" href={localePrefix || "/"}><LogoMark /><span class="brand-name">it's free<span>*</span></span></a>
-      <div class="footer-signature">
-        <p><span>{t({ en: "A project by", es: "Un proyecto de" })}</span> <a href="https://midu.dev" target="_blank" rel="noreferrer">midu.dev ↗</a></p>
-        <p>{t({ en: "Made for developers who read the pricing page first.", es: "Hecho para developers que leen primero la página de precios." })}</p>
       </div>
-      <nav class="social-links" aria-label="midu.dev social networks">
-        <a href="https://twitter.com/midudev" target="_blank" rel="noreferrer" aria-label="X / Twitter">X <span>↗</span></a>
-        <a href="https://youtube.com/@midudev" target="_blank" rel="noreferrer" aria-label="YouTube">YouTube <span>↗</span></a>
-        <a href="https://twitch.tv/midudev" target="_blank" rel="noreferrer" aria-label="Twitch">Twitch <span>↗</span></a>
-        <a href="https://github.com/midudev/itsfree.dev" target="_blank" rel="noreferrer" aria-label={t({ en: "Open-source project on GitHub", es: "Proyecto de código abierto en GitHub" })}>{t({ en: "Open source", es: "Código abierto" })} <span>↗</span></a>
-      </nav>
-    </footer>
-  </div>
+    </section>
 
-  <script is:inline type="application/ld+json" set:html={JSON.stringify(homeStructuredData)} />
+    {guide ? (
+      <section class="faq-section" id="guide" aria-labelledby="guide-title">
+        <div class="faq-intro">
+          <p class="section-kicker">// {t({ en: "GUIDE", es: "GUÍA" })}</p>
+          <h2 id="guide-title">{t({ en: "How to choose", es: "Cómo elegir" })}</h2>
+          <p>{guide.idealFor[locale]}</p>
+        </div>
+        <div class="faq-list">
+          <details open>
+            <summary>{t({ en: "Which limits matter?", es: "¿Qué límites importan?" })}<span class="faq-toggle" aria-hidden="true">＋</span></summary>
+            <p>{guide.caveat[locale]}</p>
+          </details>
+          <details>
+            <summary>{t({ en: "Common use cases", es: "Casos de uso" })}<span class="faq-toggle" aria-hidden="true">＋</span></summary>
+            <ul>{guide.useCases[locale].map((item) => <li>{item}</li>)}</ul>
+          </details>
+          <details>
+            <summary>{guide.exampleTitle[locale]}<span class="faq-toggle" aria-hidden="true">＋</span></summary>
+            <ol>{guide.exampleSteps[locale].map((item) => <li>{item}</li>)}</ol>
+          </details>
+        </div>
+      </section>
+    ) : (
+      <>
+        <section class="about-strip" id="about">
+          <p class="section-kicker">// {t({ en: "OPEN_WEB", es: "WEB_ABIERTA" })}</p>
+          <div>
+            <h2>{t({ en: "Free should be easy to find.", es: "Lo gratis debería ser fácil de encontrar." })}</h2>
+            <p>{t({ en: "An independent bilingual directory built to make genuinely useful free tools easier to discover. We review every entry and keep the catalog focused on products developers can actually use.", es: "Este directorio independiente reúne herramientas gratuitas para desarrolladores. Revisamos qué incluye cada plan, cuándo pide tarjeta y qué límites se aplican." })}</p>
+          </div>
+          <a href="#directory"><span>{t({ en: "Explore the catalog", es: "Explorar el catálogo" })}</span><span>↑</span></a>
+        </section>
+
+        <section class="faq-section" id="faq" aria-labelledby="faq-title">
+          <div class="faq-intro">
+            <p class="section-kicker">// FAQ</p>
+            <h2 id="faq-title">{t({ en: "Questions, answered.", es: "Preguntas, resueltas." })}</h2>
+            <p>{t({ en: "The small print, without making it small.", es: "La letra pequeña, sin hacerla pequeña." })}</p>
+          </div>
+
+          <div class="faq-list">
+            {faqEntries.map((entry, index) => (
+              <details open={index === 0}>
+                <summary><span>{entry.question}</span><span class="faq-toggle" aria-hidden="true">＋</span></summary>
+                <p>{entry.answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      </>
+    )}
+  </main>
+
+  <footer class="footer">
+    <a class="brand footer-brand" href={localePrefix || "/"}><LogoMark /><span class="brand-name">it's free<span>*</span></span></a>
+    <div class="footer-signature">
+      <p><span>{t({ en: "A project by", es: "Un proyecto de" })}</span> <a href="https://midu.dev" target="_blank" rel="noreferrer">midu.dev ↗</a></p>
+      <p>{t({ en: "Made for developers who read the pricing page first.", es: "Para quienes leen primero la página de precios." })}</p>
+    </div>
+    <nav class="social-links" aria-label={t({ en: "midu.dev social networks", es: "Redes sociales de midu.dev" })}>
+      <a href="https://twitter.com/midudev" target="_blank" rel="noreferrer" aria-label="X / Twitter">X <span>↗</span></a>
+      <a href="https://youtube.com/@midudev" target="_blank" rel="noreferrer" aria-label="YouTube">YouTube <span>↗</span></a>
+      <a href="https://twitch.tv/midudev" target="_blank" rel="noreferrer" aria-label="Twitch">Twitch <span>↗</span></a>
+      <a href="https://github.com/midudev/itsfree.dev" target="_blank" rel="noreferrer" aria-label={t({ en: "Open-source project on GitHub", es: "Proyecto de código abierto en GitHub" })}>{t({ en: "Open source", es: "Código abierto" })} <span>↗</span></a>
+    </nav>
+  </footer>
 
   <script>
-    const normalizeSearch = (value: string) => value
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, " ")
-      .trim()
-    const compactSearch = (value: string) => normalizeSearch(value).replace(/\s+/g, "")
-
-    function initializeDirectoryPage() {
-      const searchInput = document.querySelector<HTMLInputElement>("#search-input")
-      const resultsCount = document.querySelector<HTMLElement>("#results-count")
-      const emptyState = document.querySelector<HTMLElement>("#empty-state")
-      if (!searchInput || !resultsCount || !emptyState || searchInput.dataset.enhanced === "true") return
-      searchInput.dataset.enhanced = "true"
-
-      const resourceCards = [...document.querySelectorAll<HTMLElement>("#resource-grid [data-resource]")].map((card) => {
-        const name = card.dataset.name ?? ""
-        const description = card.querySelector("[data-search-description]")?.textContent ?? ""
-        const freeTier = `${card.dataset.tierPrefix ?? ""}${card.querySelector("[data-search-tier]")?.textContent ?? ""}`
-        return {
-          card,
-          access: card.dataset.access ?? "no-card",
-          name: normalizeSearch(name),
-          compactName: compactSearch(name),
-          searchable: normalizeSearch([name, description, freeTier, card.dataset.search ?? ""].join(" ")),
-        }
-      })
-      const accessButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-access-filter]")]
-      let activeAccessFilter = "all"
-
-      document.querySelectorAll<HTMLImageElement>(".resource-logo img").forEach((image) => {
-        const useFallback = () => {
-          image.parentElement?.classList.add("favicon-fallback")
-          image.remove()
-        }
-        image.addEventListener("error", useFallback)
-        if (image.complete && image.naturalWidth === 0) useFallback()
-      })
-
-      const applyFilters = () => {
-        const query = normalizeSearch(searchInput.value)
-        const compactQuery = compactSearch(searchInput.value)
-        let visible = 0
-
-        resourceCards.forEach(({ card, access, name, compactName, searchable }) => {
-          let matchesAccess = true
-          if (activeAccessFilter === "no-card") {
-            matchesAccess = access === "no-card" || access === "no-signup"
-          } else if (activeAccessFilter === "no-signup") {
-            matchesAccess = access === "no-signup"
-          }
-
-          const matchesName = name.includes(query) || compactName.includes(compactQuery)
-          const matchesSearch = !query || matchesName || searchable.includes(query)
-
-          const show = matchesAccess && matchesSearch
-          card.hidden = !show
-          if (show) visible += 1
-        })
-
-        resultsCount.textContent = String(visible)
-        emptyState.hidden = visible !== 0
-      }
-
-      accessButtons.forEach((button) => {
-        button.addEventListener("click", () => {
-          const filter = button.dataset.accessFilter ?? "all"
-          activeAccessFilter = activeAccessFilter === filter && filter !== "all" ? "all" : filter
-          accessButtons.forEach((btn) => {
-            const isActive = btn.dataset.accessFilter === activeAccessFilter
-            btn.classList.toggle("is-active", isActive)
-            btn.setAttribute("aria-pressed", isActive ? "true" : "false")
-          })
-          applyFilters()
-        })
-      })
-
-      searchInput.addEventListener("input", applyFilters)
-      document.querySelector("#reset-filters")?.addEventListener("click", () => {
-        searchInput.value = ""
-        activeAccessFilter = "all"
-        accessButtons.forEach((btn) => {
-          const isAll = btn.dataset.accessFilter === "all"
-          btn.classList.toggle("is-active", isAll)
-          btn.setAttribute("aria-pressed", isAll ? "true" : "false")
-        })
-        applyFilters()
-        searchInput.focus()
-      })
-
-      applyFilters()
-    }
-
-    document.addEventListener("keydown", (event) => {
-      const searchInput = document.querySelector<HTMLInputElement>("#search-input")
-      if (!searchInput) return
-      if (event.key === "/" && document.activeElement !== searchInput) {
-        event.preventDefault()
-        searchInput.focus()
-      }
-      if (event.key === "Escape" && document.activeElement === searchInput) {
-        searchInput.value = ""
-        searchInput.dispatchEvent(new Event("input"))
-        searchInput.blur()
-      }
-    })
-
-    document.addEventListener("astro:page-load", initializeDirectoryPage)
-    initializeDirectoryPage()
+    import "../scripts/directory"
   </script>
 </Layout>

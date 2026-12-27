@@ -37,6 +37,7 @@ The development server is available at `http://localhost:4321` by default.
 | --- | --- |
 | `pnpm dev` | Start the Astro development server. |
 | `pnpm check` | Run Astro and TypeScript diagnostics. |
+| `bun test` | Check catalog metadata, local icons, the sitemap and language routing. |
 | `pnpm build` | Validate and generate the production site in `.cloudflare/output/`. |
 | `pnpm preview` | Preview the generated production build. |
 | `pnpm preview:cloudflare` | Build and preview the site in the Workers runtime. |
@@ -58,6 +59,8 @@ public/
 ```
 
 The catalog lives primarily in [`src/data/resources.ts`](src/data/resources.ts), while free-tier limits and access requirements live in [`src/data/free-tiers.ts`](src/data/free-tiers.ts).
+
+Production builds generate a 1200 × 630 social image for each language and page in [`src/build/social.ts`](src/build/social.ts). Run `pnpm build` and `pnpm preview` to inspect them under `/og/`. The development server uses the generic previews.
 
 ## Deploy to Cloudflare Workers
 
@@ -83,6 +86,8 @@ Corrections and genuinely useful additions are welcome. Please read [CONTRIBUTIN
 When proposing a resource, include evidence of its current free tier and link directly to its official pricing or limits page.
 
 ## Acknowledgements
+
+The NVIDIA, Penpot and tldraw marks come from [Simple Icons](https://github.com/simple-icons/simple-icons).
 
 Category icon paths come from [Tabler Icons](https://tabler.io/icons), available under the MIT license.
 
