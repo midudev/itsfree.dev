@@ -18,18 +18,18 @@ Every listed product should:
 
 ## Local setup
 
-Use Node.js 24 or newer and pnpm.
+Use Node.js 24 or newer and Bun.
 
 ```bash
-pnpm install
-pnpm dev
+bun install
+bun run dev
 ```
 
 Before submitting a pull request, run:
 
 ```bash
-pnpm check
-pnpm build
+bun run check
+bun run build
 ```
 
 Both commands must complete without errors.

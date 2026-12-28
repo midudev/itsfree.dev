@@ -22,11 +22,11 @@ It focuses on products with a practical free tier—not just a short trial—and
 
 ## Run locally
 
-Requirements: Node.js 24 or newer and [pnpm](https://pnpm.io/).
+Requirements: Node.js 24 or newer and [Bun](https://bun.sh).
 
 ```bash
-pnpm install
-pnpm dev
+bun install
+bun run dev
 ```
 
 The development server is available at `http://localhost:4321` by default.
@@ -35,13 +35,13 @@ The development server is available at `http://localhost:4321` by default.
 
 | Command | Purpose |
 | --- | --- |
-| `pnpm dev` | Start the Astro development server. |
-| `pnpm check` | Run Astro and TypeScript diagnostics. |
+| `bun run dev` | Start the Astro development server. |
+| `bun run check` | Run Astro and TypeScript diagnostics. |
 | `bun test` | Check catalog metadata, local icons, the sitemap and language routing. |
-| `pnpm build` | Validate and generate the production site in `.cloudflare/output/`. |
-| `pnpm preview` | Preview the generated production build. |
-| `pnpm preview:cloudflare` | Build and preview the site in the Workers runtime. |
-| `pnpm run deploy` | Build and deploy the Worker and static assets with `cf`. |
+| `bun run build` | Validate and generate the production site in `.cloudflare/output/`. |
+| `bun run preview` | Preview the generated production build. |
+| `bun run preview:cloudflare` | Build and preview the site in the Workers runtime. |
+| `bun run deploy` | Build and deploy the Worker and static assets with `cf`. |
 
 ## Project structure
 
@@ -60,23 +60,23 @@ public/
 
 The catalog lives primarily in [`src/data/resources.ts`](src/data/resources.ts), while free-tier limits and access requirements live in [`src/data/free-tiers.ts`](src/data/free-tiers.ts).
 
-Production builds generate a 1200 × 630 social image for each language and page in [`src/build/social.ts`](src/build/social.ts). Run `pnpm build` and `pnpm preview` to inspect them under `/og/`. The development server uses the generic previews.
+Production builds generate a 1200 × 630 social image for each language and page in [`src/build/social.ts`](src/build/social.ts). Run `bun run build` and `bun run preview` to inspect them under `/og/`. The development server uses the generic previews.
 
 ## Deploy to Cloudflare Workers
 
-Astro builds the site with the Cloudflare adapter. The Worker in `src/worker.ts` handles language redirects and serves the static pages. Workers Builds follows `main`, runs `pnpm run build` and deploys with `pnpm exec cf deploy --prebuilt`. Custom domains and routing are configured in [`cloudflare.config.ts`](cloudflare.config.ts).
+Astro builds the site with the Cloudflare adapter. The Worker in `src/worker.ts` handles language redirects and serves the static pages. Workers Builds follows `main`, runs `bun run build` and deploys with `bunx cf deploy --prebuilt`. Custom domains and routing are configured in [`cloudflare.config.ts`](cloudflare.config.ts).
 
 To preview the production build locally:
 
 ```bash
-pnpm preview:cloudflare
+bun run preview:cloudflare
 ```
 
 To deploy from an authenticated local environment:
 
 ```bash
-pnpm exec cf auth login
-pnpm run deploy
+bunx cf auth login
+bun run deploy
 ```
 
 ## Contributing
